@@ -165,10 +165,7 @@ test('Chrome에서 목록 → 상세 → 담기 → 합계 및 오류 표시', a
     await penForm.getByRole('button', { name: '1개 늘리기' }).click()
     assert.equal(await penForm.getByLabel('담을 수량').inputValue(), '3')
     const row = cart.getByRole('form', { name: '검정 젤펜 수량 변경' })
-    const savedQuantity = await row.getByLabel('장바구니 수량').inputValue()
-    await row.getByLabel('장바구니 수량').fill('999')
-    await row.getByRole('button', { name: '초기화' }).click()
-    assert.equal(await row.getByLabel('장바구니 수량').inputValue(), savedQuantity)
+    assert.equal(await cart.getByRole('button', { name: '초기화', exact: true }).count(), 0)
     for (const width of [390, 1100]) {
       await page.setViewportSize({ width, height: 850 })
       assert.equal(await page.getByRole('navigation', { name: '빠른 이동' }).isVisible(), width === 390)

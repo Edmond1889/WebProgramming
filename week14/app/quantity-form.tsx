@@ -36,8 +36,10 @@ export default function QuantityForm({ name, saved, busy, button, onSave, onErro
   }}>
     <div className="quantity-heading">
       <label htmlFor={input}>{saved === undefined ? '담을 수량' : '장바구니 수량'}</label>
-      <button type="button" className="quantity-reset" disabled={busy || value === String(saved ?? 1)}
-        onClick={() => { setDraft(null); onError('') }}>초기화</button>
+      {saved === undefined && (
+        <button type="button" className="quantity-reset" disabled={busy || value === '1'}
+          onClick={() => { setDraft(null); onError('') }}>초기화</button>
+      )}
     </div>
     <div className="stepper" aria-busy={busy}>
       <button type="button" data-boundary={!valid || count <= 1} aria-label="1개 줄이기" disabled={busy || !valid || count <= 1} onClick={() => adjust(-1)}>−</button>
