@@ -85,13 +85,51 @@ button, input, .topbar a, main > a, .item a { min-height: 44px; }
 .stepper:focus-within { box-shadow: 0 0 0 2px var(--tint); }
 .stepper button:disabled { color: #8b95a1; }
 .stepper[aria-busy=true] button[data-boundary=false]:disabled { color: var(--ink); }
+.cart-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: white;
+  border-radius: 24px;
+}
+main > .cart-overview { display: flex; color: var(--secondary); }
+.cart-overview:hover { text-decoration: none; }
+.cart-overview strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.cart-overview-action { color: var(--strong); font-weight: 650; }
+.cart-overview-action span { margin-left: 4px; font-size: 1.25rem; }
+.shop-dock { display: none; }
 .total small { color: var(--strong); font-weight: 650; }
 .total span { color: var(--secondary); font-size: .875rem; }
 [role=status]:empty { margin: 0; }
 @media (max-width: 760px) {
   .shop { grid-template-columns: 1fr; }
   aside { position: static; }
-  main { padding-top: 28px; }
+  main { padding: 28px 0 calc(96px + env(safe-area-inset-bottom)); }
+  .topbar nav > a:last-child { display: none; }
+  .shop-dock {
+    position: fixed;
+    z-index: 2;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 24px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: white;
+  }
+  .shop-dock a { display: grid; place-items: center; min-height: 48px; border-radius: 12px; font-weight: 650; }
+  .shop-dock a:last-child { background: var(--tint); color: var(--strong); }
 }
 @media (max-width: 960px) and (min-width: 761px), (max-width: 520px) {
   .item { grid-template-columns: 48px minmax(0, 1fr); }
@@ -100,5 +138,6 @@ button, input, .topbar a, main > a, .item a { min-height: 44px; }
 @media (max-width: 520px) {
   .topbar nav, main { width: calc(100% - 32px); }
   .catalog { padding-inline: 20px; }
+  .cart-overview { padding: 20px; }
   .lookup, .detail, aside { padding: 20px; }
 }

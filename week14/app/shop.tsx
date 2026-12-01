@@ -120,10 +120,17 @@ export default function Shop({ id }: { id?: string }) {
   }
 
   return <>
+    {!id && <a className="cart-overview" href="#cart">
+      <div>
+        <span>장바구니 합계</span>
+        <strong>{cart ? won(cart.totalAmount) : '—'}</strong>
+      </div>
+      <span className="cart-overview-action">장바구니 보기 <span aria-hidden="true">›</span></span>
+    </a>}
     {error && <p role="alert">{error}</p>}
     {loading && <p role="status">상품을 불러오는 중이에요.</p>}
     <div className="shop">
-      <section aria-label={id ? '상품 정보' : '상품 목록'}>
+      <section id="catalog" aria-label={id ? '상품 정보' : '상품 목록'}>
         {!id && <>
           <form onSubmit={lookup} className="lookup">
             <label htmlFor="product-id">상품 ID로 상세 조회</label>

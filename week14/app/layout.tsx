@@ -15,6 +15,10 @@ export default function Layout({ children }: { children: ReactNode }) {
           </nav>
         </header>
         <main>{children}</main>
+        <nav className="shop-dock" aria-label="빠른 이동">
+          <Link href="/products">상품</Link>
+          <a href="#cart">장바구니</a>
+        </nav>
       </body>
     </html>
   )
