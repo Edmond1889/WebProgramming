@@ -56,6 +56,9 @@ function budgetFromText(text) {
     const previous = amounts[index - 1]
     const lead = source.slice(previous ? previous.index + previous[0].length : 0, hit.index).split(budgetBoundary).at(-1).trim()
     const tail = source.slice(hit.index + hit[0].length, amounts[index + 1]?.index).split(budgetBoundary)[0].trim()
+    // A mentioned amount is not an upper limit when the speaker explicitly waives it.
+    const amountTail=tail.split(/윈도(?:우)?|windows|저장|SSD|무게|화면|가볍|가벼/i)[0]
+    if (noRequirement.test(amountTail) || /넘(?:어|겨)도\s*(?:괜찮|가능|상관\s*없)/.test(amountTail)) continue
     if (lowerAfter.test(tail) || /(?:할인(?:은|이)?|(?:설치|배송|수리)\s*비(?:는|가)?)\s*$/.test(lead)) continue
     const value = hit[4] ? Number(hit[4]) / 10000 :
       Number(hit[1]) * (hit[2].startsWith('백') ? 100 : 1) + Number(hit[3] || 0) / 10
@@ -75,10 +78,10 @@ function budgetFromText(text) {
     budgetExclusive:Boolean(choice.exclusive && Number.isInteger(choice.value))}
 }
 
-const noRequirement = /상관\s*없|무관|필요(?:는|가)?\s*없|안\s*가벼워도|(?:가볍|가벼|넓|크|높|많|넉넉)[^,;.!?]{0,12}(?:지\s*않아도|아니어도)|(?:이하|이상|미만|초과)(?:은|는|이|가)?\s*아니어도|(?:휴대|이동|통학)(?:는|가|를|을)?\s*(?:안\s*하|하지\s*않)/
+const noRequirement = /상관\s*없|무관|없어도|필요(?:는|가)?\s*없|필요하지(?:는)?\s*않|필수(?:는|가)?\s*(?:아니|아닙|아님)|안\s*(?:가벼워도|커도|넓어도|많아도|높아도|넉넉해도)|(?:가볍|가벼|넓|크|높|많|넉넉)[^,;.!?]{0,12}(?:지\s*않아도|아니어도)|(?:이하|이상|미만|초과)(?:은|는|이|가)?\s*아니어도|(?:휴대|이동|통학)(?:는|가|를|을)?\s*(?:안\s*하|하지\s*않)/
 // Keep a neutral weight phrase from cancelling an affirmative storage/screen phrase beside it.
 const conditionClauses = text => text.split(boundary).flatMap(clause=>{
-  const starts=[0,...[...clause.matchAll(/(?:안\s*)?가볍|(?:안\s*)?가벼|무게|휴대|통학|대화면|화면|디스플레이|SSD|저장|디스크|윈도(?:우)?|Windows/gi)].map(hit=>hit.index).filter(index=>index>0)]
+  const starts=[0,...[...clause.matchAll(/(?:안\s*)?가볍|(?:안\s*)?가벼|무게|휴대|통학|대화면|화면|디스플레이|SSD|저장|디스크|윈도(?:우)?|Windows|예산|가격|(?:최대\s*)?\d+(?:\.\d+)?\s*(?:백\s*만|만)\s*원/gi)].map(hit=>hit.index).filter(index=>index>0)]
   return starts.map((start,index)=>clause.slice(start,starts[index+1]))
 })
 

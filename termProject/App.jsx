@@ -172,7 +172,7 @@ export default function App() {
         onClick={()=>setPrefs({...prefs,task:id,program:prefs.task===id?prefs.program:''})}><span aria-hidden="true">{task.icon}</span>{task.label}</button>)}
     </div>
     {!prefs.task && !compare && <section className="startPrompt"><b>하고 싶은 일을 선택하면 구매 조건을 설정할 수 있습니다.</b><p>용도 선택 → 필수·선호 조건 확인 → 이유를 읽고 비교 순서로 진행합니다.</p></section>}
-    {prefs.task && !compare && <Intake program={selectedProgram(prefs)} apply={next=>{setPrefs({...next,program:next.task===prefs.task?prefs.program:''});setQuery('');setIncludeOthers(false);focusResults()}} filters={(draft,change)=><Filters prefs={draft} change={change} review/>}/>}
+    {prefs.task && !compare && <Intake key={prefs.task} program={selectedProgram(prefs)} apply={next=>{setPrefs({...next,program:next.task===prefs.task?prefs.program:''});setQuery('');setIncludeOthers(false);focusResults()}} filters={(draft,change)=><Filters prefs={draft} change={change} review/>}/>}
     {prefs.task && <Evidence prefs={prefs} change={program=>{setPrefs({...prefs,program});setNotice(program?'프로그램의 메모리와 OS 종류를 대조했습니다. 전체 실행 조건은 구매 전에 추가 확인하십시오.':'프로그램 조건을 해제했습니다. 용도와 구매 조건을 기준으로 비교합니다.')}}/>}</>}
     {(prefs.task || compare) && <div className={'layout'+(compare?' comparisonLayout':'')}>{!compare && <Filters prefs={prefs} change={(key,value)=>setPrefs({...prefs,...(key==='conditionPatch'?value:{[key]:value})})} reset={reset}/>}
     <section className="results"><div className="toolbar"><h2 ref={resultsHeading} tabIndex={-1} aria-live="polite">{compare?'비교 제품':'조건에 맞는 노트북'} <em>{compare?entries.length:matches.length}개</em></h2>
