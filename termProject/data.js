@@ -1,6 +1,7 @@
 import approved from './catalog-approved.json' with { type: 'json' }
 import productImages from './product-images.json' with { type: 'json' }
 import {programChecks} from './criteria.js'
+import {withinWeight, withinScreen, weightLimitLabel, screenLimitLabel} from './purchase-conditions.js'
 const apple = 'https://www.apple.com/kr/shop/buy-mac/'
 const dell = 'https://www.dell.com/ko-kr/shop/laptop-computers/spd/'
 
@@ -72,7 +73,7 @@ export function evaluate(p, prefs, year = new Date().getFullYear()) {
       p.ram + 'GB로 ' + (memoryOK ? '기준을 충족합니다.' : '기준보다 부족합니다.')
   }]
   if (task.minStorage || prefs.storage) {
-    const minimum = task.minStorage || 512
+    const minimum = Math.max(task.minStorage || 0, prefs.storage ? (prefs.storageMin ?? 512) : 0)
     const storageGB = parseFloat(p.ssd) * (p.ssd.endsWith('TB') ? 1000 : 1)
     checks.push({label:'파일 보관 공간', kind:task.minStorage?'purpose':'purchase', optional:!task.minStorage && isPreferred(prefs,'storage'), ok:storageGB >= minimum,
       reason:'파일 보관에 적용한 내부 SSD 기준은 ' + minimum +
@@ -103,17 +104,17 @@ export function evaluate(p, prefs, year = new Date().getFullYear()) {
       '이 판매 구성의 기본 운영체제는 ' + p.os + '입니다.'})
   if (prefs.budget) {
     const diff = prefs.budget * 10000 - p.price
-    checks.push({label:prefs.soft ? '희망 예산 (참고)' : '예산', optional:prefs.soft, ok:diff >= 0, reason:diff === 0 ? '예산과 가격이 같습니다.' :
+    checks.push({label:prefs.soft ? '희망 예산 (참고)' : '예산', optional:prefs.soft, ok:prefs.budgetExclusive ? diff > 0 : diff >= 0, reason:diff === 0 ? (prefs.budgetExclusive ? '예산 상한과 같아 미만 조건을 충족하지 않습니다.' : '예산과 가격이 같습니다.') :
       '예산보다 ' + won(Math.abs(diff)) + (diff > 0 ? ' 낮습니다.' : ' 높습니다.')})
   }
   if (prefs.recent) {
     checks.push({label:'출시 연도', optional:isPreferred(prefs,'recent'), ok:p.year ? p.year >= year - 2 && p.year <= year : null,
       reason:p.year ? p.year + '년 출시 모델입니다.' : '이 구성의 출시 연도는 추가 확인이 필요합니다.'})
   }
-  if (prefs.light) checks.push({label:'매일 휴대', optional:isPreferred(prefs,'light'), ok:p.weight <= (prefs.weightLimit ?? 1.5), reason:
-    '본체가 ' + (p.maxWeight ? '최대 ' : '') + p.weight + 'kg입니다. 선택한 기준은 ' + (prefs.weightLimit ?? 1.5) + 'kg 이하입니다.'})
-  if (prefs.large) checks.push({label:'넓은 화면', optional:isPreferred(prefs,'large'), ok:p.screen >= (prefs.screenMin ?? 15), reason:
-    p.screen + '형 화면입니다. 선택한 기준은 ' + (prefs.screenMin ?? 15) + '형 이상입니다.'})
+  if (prefs.light) checks.push({label:'매일 휴대', optional:isPreferred(prefs,'light'), ok:withinWeight(p.weight,prefs), reason:
+    '본체가 ' + (p.maxWeight ? '최대 ' : '') + p.weight + 'kg입니다. 선택한 기준은 ' + weightLimitLabel(prefs) + '입니다.'})
+  if (prefs.large) checks.push({label:'화면 크기', optional:isPreferred(prefs,'large'), ok:withinScreen(p.screen,prefs), reason:
+    p.screen + '형 화면입니다. 선택한 기준은 ' + screenLimitLabel(prefs) + '입니다.'})
   const status = checks.some(c => !c.optional && c.ok === false) ? '조건 불일치' :
     checks.some(c => !c.optional && c.ok === null) ? '추가 확인' : '추천'
   const preferred = checks.filter(c=>c.optional)

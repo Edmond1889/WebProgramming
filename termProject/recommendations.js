@@ -1,4 +1,5 @@
 import {evaluate, won} from './data.js'
+import {withinWeight} from './purchase-conditions.js'
 
 export function explainRecommendation(p, prefs, {checks}) {
   const purpose = checks.filter(c=>c.kind==='purpose')
@@ -12,8 +13,8 @@ export function explainRecommendation(p, prefs, {checks}) {
     gaming:'3D 장면을 처리하는 별도 그래픽 칩과 게임용 메모리 기준을 갖추었습니다. 게임별 실행 성능은 별도 확인이 필요합니다.'
   }
   const details = []
-  if (prefs.budget && p.price<=prefs.budget*10000) details.push('제품 가격은 선택한 예산 이내입니다'+(p.price<prefs.budget*10000?' ('+won(prefs.budget*10000-p.price)+' 여유).':'.'))
-  if (prefs.light && p.weight<=(prefs.weightLimit??1.5)) details.push('본체 무게가 선택한 휴대 기준 안에 들어옵니다.')
+  if (prefs.budget && (prefs.budgetExclusive?p.price<prefs.budget*10000:p.price<=prefs.budget*10000)) details.push('제품 가격은 선택한 예산 이내입니다'+(p.price<prefs.budget*10000?' ('+won(prefs.budget*10000-p.price)+' 여유).':'.'))
+  if (prefs.light && withinWeight(p.weight,prefs)) details.push('본체 무게가 선택한 휴대 기준 안에 들어옵니다.')
   if (prefs.windows && p.os==='Windows 11') details.push('Windows가 포함되어 별도로 설치할 필요가 없습니다.')
   return [reasons[prefs.task],...details].filter(Boolean).join(' ')
 }
@@ -24,9 +25,9 @@ export function alternatives(products, prefs) {
   if (prefs.budget && !prefs.soft) {
     const eligible = products.filter(p => evaluate(p, {...prefs,budget:0}).status === '추천')
     const price = Math.min(...eligible.map(p => p.price))
-    if (Number.isFinite(price) && price > prefs.budget * 10000 && price <= 5000000) {
-      const budget = Math.ceil(price / 10000)
-      adjustments.push({label:'예산을 '+budget+'만원으로 조정', patch:{budget}})
+    if (Number.isFinite(price) && (prefs.budgetExclusive ? price >= prefs.budget * 10000 : price > prefs.budget * 10000) && price <= 5000000) {
+      const budget = prefs.budgetExclusive ? Math.floor(price/10000)+1 : Math.ceil(price / 10000)
+      if(budget<=500) adjustments.push({label:'예산을 '+budget+'만원으로 조정', patch:{budget}})
     }
   }
   if (prefs.light) {
@@ -39,7 +40,7 @@ export function alternatives(products, prefs) {
       }
     }
   }
-  if (prefs.large && (prefs.screenMin ?? 15)>14) {
+  if (prefs.large && prefs.screenMax == null && (prefs.screenMin ?? 15)>14) {
     adjustments.push({label:'화면 기준을 14형으로 조정',patch:{screenMin:14}})
   }
   for (const [key,label] of [['recent','출시 연도 제한 해제'],['storage','추가 저장 공간 조건 해제'],['windows','Windows 설치 조건 해제']]) {

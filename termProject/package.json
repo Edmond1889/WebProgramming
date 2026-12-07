@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "check:intent": "node intent-check.mjs",
+    "check:intent-ranges": "node intent-range-check.mjs",
     "check:recommendations": "node recommendation-check.mjs",
     "catalog:scan": "node catalog-review.mjs scan",
     "catalog:review": "node catalog-review.mjs review",

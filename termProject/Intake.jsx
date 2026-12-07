@@ -1,6 +1,7 @@
 import {useRef, useState} from 'react'
 import {tasks, isPreferred} from './data'
 import {interpret} from './intent.mjs'
+import {weightLimitLabel,screenLimitLabel,storageLimitLabel} from './purchase-conditions.js'
 
 export default function Intake({apply, filters, program}) {
   const [text, setText] = useState('')
@@ -27,15 +28,15 @@ export default function Intake({apply, filters, program}) {
   function change(key, value) {
     setDraft(previous => ({
       ...previous,
-      [key]:value,
+      ...(key==='conditionPatch'?value:{[key]:value}),
       ...(key === 'budget' ? {budgetNeedsReview:false} : {})
     }))
   }
 
   const extras = draft ? [
-    ['light','무게 '+(draft.weightLimit ?? 1.5)+'kg 이하'],
-    ['large','화면 '+(draft.screenMin ?? 15)+'형 이상'],
-    ['windows','Windows 기본 설치'],['storage','SSD 512GB 이상'],['recent','최근 출시 모델']
+    ['light','무게 '+weightLimitLabel(draft)],
+    ['large','화면 '+screenLimitLabel(draft)],
+    ['windows','Windows 기본 설치'],['storage',storageLimitLabel(draft)],['recent','최근 출시 모델']
   ].filter(([key])=>draft[key]).map(([key,label])=>({label,preferred:isPreferred(draft,key) && !(key==='storage' && draft.task==='design')})) : []
   const preferredCount = extras.filter(item=>item.preferred).length
 
@@ -82,7 +83,7 @@ export default function Intake({apply, filters, program}) {
       <div className="reviewOverview">
         <div><span>사용 목적</span><strong>{tasks[draft.task]?.label ?? '선택 필요'}</strong></div>
         <div><span>{draft.soft ? '희망 예산' : '최대 예산'}</span>
-          <strong>{draft.budgetNeedsReview ? '확인 필요' : draft.budget ? draft.budget+'만원' : '제한 없음'}</strong></div>
+          <strong>{draft.budgetNeedsReview ? '확인 필요' : draft.budget ? draft.budget+'만원'+(draft.budgetExclusive?' 미만':' 이하') : '제한 없음'}</strong></div>
         <div><span>추가 조건 중요도</span><strong>{extras.length ? '필수 '+(extras.length-preferredCount)+' · 선호 '+preferredCount : '지정 없음'}</strong></div>
       </div>
       {extras.length > 0 && <ul className="reviewTags">{extras.map(item => <li key={item.label}>{item.preferred?'선호':'필수'} · {item.label}</li>)}</ul>}
@@ -95,6 +96,11 @@ export default function Intake({apply, filters, program}) {
       </label>
       {draft.task === 'unknown' && <p className="reviewHint">문장만으로 주 용도를 확정하기 어렵습니다. 사용할 일을 선택하십시오.</p>}
       {filters(draft,change)}
+      {draft.conditionReview?.length>0 && <div className="reviewRequired" role="alert">
+        <p>다음 표현은 기본값으로 적용하지 않았습니다. 위 조건을 직접 수정하거나 제외할지 확인하십시오.</p>
+        <ul>{draft.conditionReview.map(message=><li key={message}>{message}</li>)}</ul>
+        <button onClick={()=>change('conditionReview',[])}>표시된 조건을 직접 확인했습니다</button>
+      </div>}
       {draft.budgetNeedsReview && <div className="reviewRequired" role="alert">
         <p>예산을 하나로 확정할 수 없거나 500만원을 넘습니다. 금액을 직접 입력하거나 제한 없이 검색할지 선택하십시오.</p>
         <button onClick={() => setDraft({...draft,budget:0,soft:false,budgetNeedsReview:false})}>예산 제한 없이 검색</button>
@@ -102,7 +108,7 @@ export default function Intake({apply, filters, program}) {
       <div className="reviewActions">
         <p>추천 결과는 확인 후 갱신됩니다.</p>
         <button onClick={() => {setDraft(null);focusInput()}}>취소</button>
-        <button className="primaryButton" disabled={draft.task==='unknown'||draft.budgetNeedsReview}
+        <button className="primaryButton" disabled={draft.task==='unknown'||draft.budgetNeedsReview||draft.conditionReview?.length>0}
           onClick={() => {
             apply(draft)
             setDraft(null)

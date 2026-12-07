@@ -6,6 +6,7 @@ import DecisionGuide from './DecisionGuide'
 import PurchaseCautions from './PurchaseCautions'
 import {assessCandidates, compareRoom, memoryMargin, informationDates} from './guidance'
 import {selectedProgram} from './criteria'
+import {weightLimitLabel,screenLimitLabel,storageLimitLabel,budgetLimitLabel} from './purchase-conditions.js'
 import {useId, useRef, useState} from 'react'
 import {laptops, tasks, evaluate, won, isPreferred, checkLabel} from './data'
 import './style.css'
@@ -16,13 +17,14 @@ const year = new Date().getFullYear()
 const options = [
   ['windows','Windows 기본 설치','별도 설치 없이 사용'], ['storage','파일을 넉넉하게 보관','SSD 512GB 이상'], ['recent','최근 출시 모델', (year-2)+'~'+year+'년 출시'],
   ['light','매일 휴대할 제품','본체 무게 1.5kg 이하'],
-  ['large','넓은 화면','화면 크기 15형 이상']
+  ['large','화면 크기 조건','화면 크기와 상한·하한 선택']
 ]
 
 function Filters({prefs, change, reset, review=false}) {
   return <aside className={review?'reviewFilters':'purchaseFilters'}><div className="filterTitle"><h2>구매 조건</h2>{reset && <button onClick={reset}>초기화</button>}</div>
     <p className="priorityHelp">필수는 반드시 충족해야 하며, 선호는 충족하지 않아도 후보에 포함합니다.</p>
     <fieldset><legend>구매 예산</legend><label className="priorityControl">예산 중요도<select aria-label="예산 중요도" value={prefs.soft?'preferred':'required'} onChange={e=>change('soft',e.target.value==='preferred')}><option value="required">필수 · 초과 제품 제외</option><option value="preferred">선호 · 초과해도 비교</option></select></label>
+      <label>예산 경계 <select aria-label="예산 경계" value={prefs.budgetExclusive?'exclusive':'inclusive'} onChange={e=>change('budgetExclusive',e.target.value==='exclusive')}><option value="inclusive">이하 · 같은 금액 포함</option><option value="exclusive">미만 · 같은 금액 제외</option></select></label>
       <label className="money"><input aria-label="최대 예산 직접 입력 (만원)" type="number" min="1" max={maxBudget} step="1"
         placeholder="제한 없음" value={prefs.budget || ''} onChange={e=>change('budget',
           Math.min(maxBudget, Math.max(0, Math.floor(Number(e.target.value) || 0))))}/>만원</label>
@@ -33,13 +35,23 @@ function Filters({prefs, change, reset, review=false}) {
     </fieldset>
     <fieldset><legend>필요한 조건과 중요도</legend>{options.map(([key,label,hint])=>
       <div className="conditionOption" key={key}><label className="option"><input type="checkbox" checked={prefs[key]} onChange={e=>change(key,e.target.checked)}/>
-        <span>{label}<small>{key==='light'?'허용할 본체 무게를 선택합니다.':key==='large'?'최소 화면 크기를 선택합니다.':hint}</small></span></label>
+        <span>{label}<small>{key==='light'?'허용할 본체 무게를 선택합니다.':key==='large'?'상한 또는 하한과 경계를 선택합니다.':key==='storage'?storageLimitLabel(prefs):hint}</small></span></label>
         {prefs[key] && <label className="priorityControl">중요도<select aria-label={label+' 중요도'} value={key==='storage' && prefs.task==='design'?'required':isPreferred(prefs,key)?'preferred':'required'} disabled={key==='storage' && prefs.task==='design'} onChange={e=>change('priorities',{...prefs.priorities,[key]:e.target.value})}><option value="required">필수</option><option value="preferred">선호</option></select></label>}
         {key==='storage' && prefs.task==='design' && <small className="purposeRequirement">편집 용도에서는 SSD 512GB가 기본 기준으로 적용됩니다.</small>}
+        {key==='storage' && prefs.storage && <label>최소 저장 공간 <select aria-label="최소 저장 공간" value={prefs.storageMin??512} onChange={e=>change('storageMin',Number(e.target.value))}>
+          {[...new Set([128,256,512,1000,2000,prefs.storageMin??512])].sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}GB 이상</option>)}</select></label>}
         {key==='light' && prefs.light && <label>최대 무게 <select value={prefs.weightLimit??1.5} onChange={e=>change('weightLimit',Number(e.target.value))}>
           {[...new Set([1.3,1.5,1.8,2,prefs.weightLimit??1.5])].sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}kg</option>)}</select></label>}
-        {key==='large' && prefs.large && <label>최소 화면 <select value={prefs.screenMin??15} onChange={e=>change('screenMin',Number(e.target.value))}>
-          {[...new Set([14,15,16,prefs.screenMin??15])].sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}형</option>)}</select></label>}
+        {key==='light' && prefs.light && <label>무게 경계 <select aria-label="무게 경계" value={prefs.weightExclusive?'exclusive':'inclusive'} onChange={e=>change('weightExclusive',e.target.value==='exclusive')}><option value="inclusive">이하 · 같은 무게 포함</option><option value="exclusive">미만 · 같은 무게 제외</option></select></label>}
+        {key==='large' && prefs.large && <>
+          <label>화면 조건 방향 <select aria-label="화면 조건 방향" value={prefs.screenMax!=null?'max':'min'} onChange={e=>{
+            const limit=prefs.screenMax??prefs.screenMin??15
+            change('conditionPatch',{screenMax:e.target.value==='max'?limit:null,screenMin:limit})
+          }}><option value="min">최소 크기</option><option value="max">최대 크기</option></select></label>
+          <label>화면 크기 <select aria-label="화면 크기" value={prefs.screenMax??prefs.screenMin??15} onChange={e=>change(prefs.screenMax!=null?'screenMax':'screenMin',Number(e.target.value))}>
+            {[...new Set([13,14,15,16,prefs.screenMax??prefs.screenMin??15])].sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}형</option>)}</select></label>
+          <label>화면 경계 <select aria-label="화면 경계" value={prefs.screenExclusive?'exclusive':'inclusive'} onChange={e=>change('screenExclusive',e.target.value==='exclusive')}><option value="inclusive">{prefs.screenMax!=null?'이하':'이상'} · 같은 크기 포함</option><option value="exclusive">{prefs.screenMax!=null?'미만':'초과'} · 같은 크기 제외</option></select></label>
+        </>}
       </div>)}</fieldset>  </aside>
 }
 
@@ -144,9 +156,9 @@ export default function App() {
   const suggestions=!compare && !matches.length ? alternatives(entries.map(e=>e.p),prefs) : []
   const active = [
     ...(selectedProgram(prefs) ? [{label:'프로그램 · '+selectedProgram(prefs).label,key:'program',value:''}] : []),
-    ...(prefs.budget ? [{label:(prefs.soft?'선호':'필수')+' · '+(prefs.soft?'희망 ':'최대 ')+prefs.budget+'만원',key:'budget',value:0}] : []),
+    ...(prefs.budget ? [{label:(prefs.soft?'선호':'필수')+' · '+(prefs.soft?'희망 ':'최대 ')+budgetLimitLabel(prefs),key:'budget',value:0}] : []),
     ...options.filter(([key])=>prefs[key]).map(([key,label])=>({
-      label:(isPreferred(prefs,key) && !(key==='storage' && prefs.task==='design')?'선호':'필수')+' · '+(key==='light'?'무게 '+(prefs.weightLimit??1.5)+'kg 이하':key==='large'?'화면 '+(prefs.screenMin??15)+'형 이상':label),key,value:false
+      label:(isPreferred(prefs,key) && !(key==='storage' && prefs.task==='design')?'선호':'필수')+' · '+(key==='light'?'무게 '+weightLimitLabel(prefs):key==='large'?'화면 '+screenLimitLabel(prefs):key==='storage'?storageLimitLabel(prefs):label),key,value:false
     }))
   ]
   return <><header><div className="utility"><span>NOTE FIT · 노트북 구매 가이드</span><span>문장으로 찾고, 조건으로 비교하십시오.</span></div><div className="bar"><a className="brand" href="#" onClick={e=>{e.preventDefault();setCompare(false);window.scrollTo({top:0,behavior:'smooth'})}}><i aria-hidden="true"/>노트핏<span>NOTE FIT</span></a><div className="headerSearch"><input className="search" type="search" aria-label="제품명 또는 모델명 검색" placeholder="어떤 노트북을 찾고 계십니까? 제품명 · 모델명 검색" value={query} onChange={e=>{setQuery(e.target.value);setCompare(false)}}/><button aria-label="검색 결과 보기" onClick={()=>changeView(false)}>검색</button></div><nav aria-label="주요 메뉴">{['조건 검색','후보 비교'].map((label,i)=>
@@ -162,7 +174,7 @@ export default function App() {
     {!prefs.task && !compare && <section className="startPrompt"><b>하고 싶은 일을 선택하면 구매 조건을 설정할 수 있습니다.</b><p>용도 선택 → 필수·선호 조건 확인 → 이유를 읽고 비교 순서로 진행합니다.</p></section>}
     {prefs.task && !compare && <Intake program={selectedProgram(prefs)} apply={next=>{setPrefs({...next,program:next.task===prefs.task?prefs.program:''});setQuery('');setIncludeOthers(false);focusResults()}} filters={(draft,change)=><Filters prefs={draft} change={change} review/>}/>}
     {prefs.task && <Evidence prefs={prefs} change={program=>{setPrefs({...prefs,program});setNotice(program?'프로그램의 메모리와 OS 종류를 대조했습니다. 전체 실행 조건은 구매 전에 추가 확인하십시오.':'프로그램 조건을 해제했습니다. 용도와 구매 조건을 기준으로 비교합니다.')}}/>}</>}
-    {(prefs.task || compare) && <div className={'layout'+(compare?' comparisonLayout':'')}>{!compare && <Filters prefs={prefs} change={(key,value)=>setPrefs({...prefs,[key]:value})} reset={reset}/>}
+    {(prefs.task || compare) && <div className={'layout'+(compare?' comparisonLayout':'')}>{!compare && <Filters prefs={prefs} change={(key,value)=>setPrefs({...prefs,...(key==='conditionPatch'?value:{[key]:value})})} reset={reset}/>}
     <section className="results"><div className="toolbar"><h2 ref={resultsHeading} tabIndex={-1} aria-live="polite">{compare?'비교 제품':'조건에 맞는 노트북'} <em>{compare?entries.length:matches.length}개</em></h2>
     {compare && <button onClick={()=>changeView(false)}>검색 결과로 돌아가기</button>}
     {!compare && <label><input type="checkbox" checked={includeOthers} onChange={e=>setIncludeOthers(e.target.checked)}/>미충족·미확인 포함</label>}</div>
