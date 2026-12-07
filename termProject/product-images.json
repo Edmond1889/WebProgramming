@@ -1,0 +1,104 @@
+{
+  "삼성 갤럭시북5 프로 NT940XHA-K51A": {
+    "name": "삼성 갤럭시북5 프로 NT940XHA-K51A",
+    "src": "products/galaxy-book5-pro-14.jpg",
+    "remote": "https://image3.compuzone.co.kr/img/product_img/2025/1226/1308483/1308483_600.jpg",
+    "source": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1308483",
+    "credit": "컴퓨존",
+    "checked": "2026-12-07",
+    "bytes": 48695
+  },
+  "LG 그램 16 16Z90T-GALHL": {
+    "name": "LG 그램 16 16Z90T-GALHL",
+    "src": "products/lg-gram-16.jpg",
+    "remote": "https://img.danuri.io/catalog-image/542/769/107/99b1fc4d37c54b598fa1311ca9a125b0.jpg?shrink=800:*",
+    "source": "https://prod.danawa.com/info/?pcode=107769542",
+    "credit": "다나와",
+    "checked": "2026-12-07",
+    "bytes": 35621
+  },
+  "MacBook Neo 13": {
+    "name": "MacBook Neo 13",
+    "src": "products/macbook-neo-13.jpg",
+    "remote": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-neo-color-select-202603-indigo-256gb?wid=1200&hei=630&fmt=jpeg&qlt=95&.v=1770944488722",
+    "source": "https://www.apple.com/kr/shop/buy-mac/macbook-neo/인디고-256gb",
+    "credit": "Apple",
+    "checked": "2026-12-07",
+    "bytes": 83093
+  },
+  "MacBook Air 13 M5": {
+    "name": "MacBook Air 13 M5",
+    "src": "products/macbook-air-13-m5.jpg",
+    "remote": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-specs-select-202601-13inch-skyblue?wid=1200&hei=630&fmt=jpeg&qlt=95&.v=1767641167679",
+    "source": "https://www.apple.com/kr/shop/buy-mac/macbook-air/13-%EB%AA%A8%EB%8D%B8-%EC%8A%A4%EC%B9%B4%EC%9D%B4-%EB%B8%94%EB%A3%A8-m5-%EC%B9%A9-10%EC%BD%94%EC%96%B4-cpu-8%EC%BD%94%EC%96%B4-gpu-16gb-%EB%A9%94%EB%AA%A8%EB%A6%AC-512gb-%EC%A0%80%EC%9E%A5-%EC%9E%A5%EC%B9%98",
+    "credit": "Apple",
+    "checked": "2026-12-07",
+    "bytes": 128396
+  },
+  "MacBook Air 15 M5": {
+    "name": "MacBook Air 15 M5",
+    "src": "products/macbook-air-15-m5.jpg",
+    "remote": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-air-specs-select-202601-15inch-skyblue?wid=1200&hei=630&fmt=jpeg&qlt=95&.v=1767641264132",
+    "source": "https://www.apple.com/kr/shop/buy-mac/macbook-air/15-%EB%AA%A8%EB%8D%B8-%EC%8A%A4%EC%B9%B4%EC%9D%B4-%EB%B8%94%EB%A3%A8-m5-%EC%B9%A9-10%EC%BD%94%EC%96%B4-cpu-10%EC%BD%94%EC%96%B4-gpu-16gb-%EB%A9%94%EB%AA%A8%EB%A6%AC-512gb-%EC%A0%80%EC%9E%A5-%EC%9E%A5%EC%B9%98",
+    "credit": "Apple",
+    "checked": "2026-12-07",
+    "bytes": 147875
+  },
+  "Dell 14 DC14250": {
+    "name": "Dell 14 DC14250",
+    "src": "products/dell-14-dc14250.png",
+    "remote": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/dell/dc14250/mg/metal/sl/fpr/laptop-dc14250nt-fpr-metal-intel-sl-gallery-1.psd?fmt=png-alpha&pscan=auto&scl=1&hei=476&wid=648&qlt=100,0&resMode=sharp2&size=648,476",
+    "source": "https://www.dell.com/en-us/shop/laptop-computers/spd/dell14laptopdc14250/dc14250_so_9",
+    "credit": "Dell",
+    "checked": "2026-12-07",
+    "bytes": 238185,
+    "note": "동일 모델의 대표 사진입니다. 색상과 키보드 배열은 판매 구성에 따라 다를 수 있습니다."
+  },
+  "Dell 16 DC16255": {
+    "name": "Dell 16 DC16255",
+    "src": "products/dell-16-dc16255.png",
+    "remote": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/dell/dc16255/mg/black/non-fpr/notebook-dc16255-nt-black-gallery-1.psd?fmt=png-alpha&pscan=auto&scl=1&hei=476&wid=613&qlt=100,0&resMode=sharp2&size=613,476",
+    "source": "https://www.dell.com/en-us/shop/laptop-computers/spd/dell16laptopdc16255/dc16255_fixed_07",
+    "credit": "Dell",
+    "checked": "2026-12-07",
+    "bytes": 205642,
+    "note": "동일 모델의 대표 사진입니다. 색상과 키보드 배열은 판매 구성에 따라 다를 수 있습니다."
+  },
+  "Alienware 16 Aurora AC16250": {
+    "name": "Alienware 16 Aurora AC16250",
+    "src": "products/alienware-16-ac16250.png",
+    "remote": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/alienware-notebooks/ac16250/media-gallery/laptop-alienware-ac16250-gallery-1.psd?fmt=png-alpha&pscan=auto&scl=1&hei=476&wid=578&qlt=100,0&resMode=sharp2&size=578,476",
+    "source": "https://www.dell.com/en-us/shop/laptop-computers/spd/alienware16auroraac16250/ac16250_reg_01",
+    "credit": "Dell",
+    "checked": "2026-12-07",
+    "bytes": 287629,
+    "note": "동일 모델의 대표 사진입니다. 색상과 키보드 배열은 판매 구성에 따라 다를 수 있습니다."
+  },
+  "베이직스 베이직북14 BB1422SS-N": {
+    "name": "베이직스 베이직북14 BB1422SS-N",
+    "src": "products/basicbook-14.jpg",
+    "remote": "https://www.basic-s.com/web/product/extra/big/202602/0b1d2eb541508264a568e95b4062c55e.jpg",
+    "source": "https://www.basic-s.com/product/detail.html?product_no=391",
+    "credit": "베이직스",
+    "checked": "2026-12-07",
+    "bytes": 61013
+  },
+  "레노버 아이디어패드 Slim 3 15ABR8 82XM00H9KR": {
+    "name": "레노버 아이디어패드 Slim 3 15ABR8 82XM00H9KR",
+    "src": "products/ideapad-slim3-15abr8.jpg",
+    "remote": "https://image3.compuzone.co.kr/img/product_img/2024/0828/1172022/1172022_600.jpg",
+    "source": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1172022",
+    "credit": "컴퓨존",
+    "checked": "2026-12-07",
+    "bytes": 33575
+  },
+  "ASUS Gaming V16 V3607VU-RP305": {
+    "name": "ASUS Gaming V16 V3607VU-RP305",
+    "src": "products/asus-v16-v3607vu.jpg",
+    "remote": "https://image3.compuzone.co.kr/img/product_img/2025/0221/1215274/1215274_600.jpg",
+    "source": "https://www.compuzone.co.kr/product/product_detail.htm?ProductNo=1215274",
+    "credit": "컴퓨존",
+    "checked": "2026-12-07",
+    "bytes": 53675
+  }
+}

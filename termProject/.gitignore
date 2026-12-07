@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .collection/
+tmp/pdfs/
 catalog-approved.tmp
 
 # Local credentials

@@ -1,8 +1,8 @@
 import {useRef, useState} from 'react'
-import {tasks} from './data'
+import {tasks, isPreferred} from './data'
 import {interpret} from './intent.mjs'
 
-export default function Intake({apply, filters}) {
+export default function Intake({apply, filters, program}) {
   const [text, setText] = useState('')
   const [draft, setDraft] = useState(null)
   const [message, setMessage] = useState('')
@@ -33,14 +33,15 @@ export default function Intake({apply, filters}) {
   }
 
   const extras = draft ? [
-    draft.light && '무게 '+(draft.weightLimit ?? 1.5)+'kg 이하',
-    draft.large && '화면 '+(draft.screenMin ?? 15)+'형 이상',
-    draft.windows && 'Windows 기본 설치',
-    draft.storage && 'SSD 512GB 이상',
-    draft.recent && '최근 출시 모델'
-  ].filter(Boolean) : []
+    ['light','무게 '+(draft.weightLimit ?? 1.5)+'kg 이하'],
+    ['large','화면 '+(draft.screenMin ?? 15)+'형 이상'],
+    ['windows','Windows 기본 설치'],['storage','SSD 512GB 이상'],['recent','최근 출시 모델']
+  ].filter(([key])=>draft[key]).map(([key,label])=>({label,preferred:isPreferred(draft,key) && !(key==='storage' && draft.task==='design')})) : []
+  const preferredCount = extras.filter(item=>item.preferred).length
 
   return <section className="intake">
+    <div className="intakeIntro"><span className="eyebrow">STEP 02 · 구매 조건</span><h2>꼭 필요한 것과<br/>원하는 것을 나눠보십시오.</h2><p>아래 필터에서 직접 고르거나,<br/>문장으로 조건을 정리할 수 있습니다.</p></div>
+    <div className="intakeEntry">
     <form onSubmit={submit}>
       <label htmlFor="wish">원하는 노트북을 한 문장으로 설명해 주십시오.</label>
       <div className="sentenceEntry">
@@ -71,7 +72,7 @@ export default function Intake({apply, filters}) {
     </div>
     <p role="status">{message}</p>
     <small className="inputHelp">입력한 표현으로 조건을 찾습니다. 예산은 1~500만원이며 Ctrl+Enter로 해석할 수 있습니다.</small>
-
+    </div>
     {draft && <section className="conditionReview" aria-labelledby="reviewHeading">
       <div className="reviewHeader">
         <div><h2 id="reviewHeading" ref={reviewHeading} tabIndex={-1}>해석한 조건 확인</h2>
@@ -82,9 +83,10 @@ export default function Intake({apply, filters}) {
         <div><span>사용 목적</span><strong>{tasks[draft.task]?.label ?? '선택 필요'}</strong></div>
         <div><span>{draft.soft ? '희망 예산' : '최대 예산'}</span>
           <strong>{draft.budgetNeedsReview ? '확인 필요' : draft.budget ? draft.budget+'만원' : '제한 없음'}</strong></div>
-        <div><span>추가 조건</span><strong>{extras.length ? extras.length+'개 선택' : '지정 없음'}</strong></div>
+        <div><span>추가 조건 중요도</span><strong>{extras.length ? '필수 '+(extras.length-preferredCount)+' · 선호 '+preferredCount : '지정 없음'}</strong></div>
       </div>
-      {extras.length > 0 && <ul className="reviewTags">{extras.map(label => <li key={label}>{label}</li>)}</ul>}
+      {extras.length > 0 && <ul className="reviewTags">{extras.map(item => <li key={item.label}>{item.preferred?'선호':'필수'} · {item.label}</li>)}</ul>}
+      {program && <p className="reviewProgram">{draft.task===program.task?program.label+' 프로그램 조건도 함께 유지됩니다.':'용도가 변경되어 기존 프로그램 선택은 해제됩니다.'}</p>}
       <label className="purposeField">주 사용 목적
         <select value={draft.task} onChange={event => change('task',event.target.value)}>
           <option value="unknown">직접 선택하십시오</option>

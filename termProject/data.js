@@ -1,4 +1,6 @@
 import approved from './catalog-approved.json' with { type: 'json' }
+import productImages from './product-images.json' with { type: 'json' }
+import {programChecks} from './criteria.js'
 const apple = 'https://www.apple.com/kr/shop/buy-mac/'
 const dell = 'https://www.dell.com/ko-kr/shop/laptop-computers/spd/'
 
@@ -43,7 +45,7 @@ export const baseLaptops = [
 
 export const laptops = baseLaptops.map(p => {
   const updates = approved[p.name] || {}
-  return {...p, price:updates.price?.value ?? p.price, updates,
+  return {...p, image:productImages[p.name], price:updates.price?.value ?? p.price, updates,
     display:{...p.display,...updates.resolution?.value,...updates.color?.value}}
 })
 
@@ -56,11 +58,15 @@ export const tasks = {
 
 export const won = value => value.toLocaleString('ko-KR') + '원'
 
+export const isPreferred = (prefs, key) => key === 'budget' ? Boolean(prefs.soft) : prefs.priorities?.[key] === 'preferred'
+export const checkLabel = check => check.ok === null ? '미확인' : check.ok ? '충족' : check.optional ? '선호 미충족' : '미충족'
+
 export function evaluate(p, prefs, year = new Date().getFullYear()) {
   const task = tasks[prefs.task]
+  if (!task) return {checks:[], status:'용도 선택 필요', preference:{total:0,met:0,unknown:0}}
   const memoryOK = p.ram >= task.ram
   const checks = [{
-    label: task.label + ' · 메모리',
+    label: task.label + ' · 메모리', kind:'purpose',
     ok: memoryOK,
     reason: task.activity + '하는 용도로 ' + task.ram + 'GB 이상을 기준으로 삼습니다. 이 제품은 ' +
       p.ram + 'GB로 ' + (memoryOK ? '기준을 충족합니다.' : '기준보다 부족합니다.')
@@ -68,13 +74,13 @@ export function evaluate(p, prefs, year = new Date().getFullYear()) {
   if (task.minStorage || prefs.storage) {
     const minimum = task.minStorage || 512
     const storageGB = parseFloat(p.ssd) * (p.ssd.endsWith('TB') ? 1000 : 1)
-    checks.push({label:'파일 보관 공간', ok:storageGB >= minimum,
+    checks.push({label:'파일 보관 공간', kind:task.minStorage?'purpose':'purchase', optional:!task.minStorage && isPreferred(prefs,'storage'), ok:storageGB >= minimum,
       reason:'파일 보관에 적용한 내부 SSD 기준은 ' + minimum +
         'GB 이상입니다. 이 구성의 저장 공간은 ' + p.ssd + '입니다.'})
   }
   if (prefs.task === 'design') {
     const {width, height, gamut, type} = p.display
-    checks.push({label:'화면 작업 공간', ok:width >= 1920 && height >= 1080,
+    checks.push({label:'화면 작업 공간', kind:'purpose', ok:width >= 1920 && height >= 1080,
       reason:width + ' × ' + height + ' 픽셀입니다. 캔버스와 편집 도구를 함께 표시하는 기준은 가로 1920, 세로 1080픽셀 이상입니다.'})
     const colorReasons = {
       srgb:'웹 게시용 이미지의 기준 색공간인 sRGB를 지원합니다.',
@@ -84,14 +90,15 @@ export function evaluate(p, prefs, year = new Date().getFullYear()) {
       unknown:'해당 판매 구성의 색역을 확인할 수 없어 판매처 확인이 필요합니다.'
     }
     const colorOK = type === 'limited' ? false : ['srgb','p3'].includes(type) || null
-    checks.push({label:'화면 색역', ok:colorOK, reason:gamut + ' · ' + colorReasons[type]})
+    checks.push({label:'화면 색역', kind:'purpose', ok:colorOK, reason:gamut + ' · ' + colorReasons[type]})
   }
   if (task.graphics) {
-    checks.push({label:'3D 화면 처리', ok:Boolean(p.gpu),
+    checks.push({label:'3D 화면 처리', kind:'purpose', ok:Boolean(p.gpu),
       reason:p.graphics + (p.gpu ? ' 외장 그래픽이 3D 장면 처리를 담당합니다.' :
         ' 내장 그래픽 구성으로, 외장 그래픽을 요구하는 노트핏 게임 기준에 미달합니다.')})
   }
-  if (prefs.windows) checks.push({label:'Windows 기본 설치',ok:p.os==='Windows 11',
+  checks.push(...programChecks(p,prefs))
+  if (prefs.windows) checks.push({label:'Windows 기본 설치',optional:isPreferred(prefs,'windows'),ok:p.os==='Windows 11',
     reason:p.os==='미포함' ? '판매 구성에 운영체제가 포함되지 않습니다. 별도 설치와 비용을 확인하십시오.' :
       '이 판매 구성의 기본 운영체제는 ' + p.os + '입니다.'})
   if (prefs.budget) {
@@ -100,14 +107,15 @@ export function evaluate(p, prefs, year = new Date().getFullYear()) {
       '예산보다 ' + won(Math.abs(diff)) + (diff > 0 ? ' 낮습니다.' : ' 높습니다.')})
   }
   if (prefs.recent) {
-    checks.push({label:'출시 연도', ok:p.year ? p.year >= year - 2 && p.year <= year : null,
+    checks.push({label:'출시 연도', optional:isPreferred(prefs,'recent'), ok:p.year ? p.year >= year - 2 && p.year <= year : null,
       reason:p.year ? p.year + '년 출시 모델입니다.' : '이 구성의 출시 연도는 추가 확인이 필요합니다.'})
   }
-  if (prefs.light) checks.push({label:'매일 휴대', ok:p.weight <= (prefs.weightLimit ?? 1.5), reason:
+  if (prefs.light) checks.push({label:'매일 휴대', optional:isPreferred(prefs,'light'), ok:p.weight <= (prefs.weightLimit ?? 1.5), reason:
     '본체가 ' + (p.maxWeight ? '최대 ' : '') + p.weight + 'kg입니다. 선택한 기준은 ' + (prefs.weightLimit ?? 1.5) + 'kg 이하입니다.'})
-  if (prefs.large) checks.push({label:'넓은 화면', ok:p.screen >= (prefs.screenMin ?? 15), reason:
+  if (prefs.large) checks.push({label:'넓은 화면', optional:isPreferred(prefs,'large'), ok:p.screen >= (prefs.screenMin ?? 15), reason:
     p.screen + '형 화면입니다. 선택한 기준은 ' + (prefs.screenMin ?? 15) + '형 이상입니다.'})
   const status = checks.some(c => !c.optional && c.ok === false) ? '조건 불일치' :
-    checks.some(c => c.ok === null) ? '추가 확인' : '추천'
-  return { checks, status }
+    checks.some(c => !c.optional && c.ok === null) ? '추가 확인' : '추천'
+  const preferred = checks.filter(c=>c.optional)
+  return { checks, status, preference:{total:preferred.length,met:preferred.filter(c=>c.ok===true).length,unknown:preferred.filter(c=>c.ok===null).length} }
 }

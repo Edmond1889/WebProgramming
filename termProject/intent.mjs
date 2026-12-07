@@ -83,6 +83,7 @@ export function refineIntent(text, value) {
     windows:/윈도(?:우)?|windows/i
   }
   const result = {...value, task:taskFromText(text,value.task), ...budgetFromText(text)}
+  result.priorities = {}
   for (const [key, pattern] of Object.entries(evidence)) {
     const supported = text.split(boundary).some(clause => {
       const hit = pattern.exec(clause)
@@ -90,6 +91,16 @@ export function refineIntent(text, value) {
         !/상관\s*없|무관/.test(clause)
     })
     result[key] = value[key] && supported
+    // Infer preference only from a nearby affirmative expression; the review UI remains editable.
+    if (result[key]) {
+      const preferred = text.split(boundary).some(clause=>{
+        const hit = pattern.exec(clause)
+        if (!hit) return false
+        const nearby = clause.slice(Math.max(0,hit.index-6),hit.index+hit[0].length+14)
+        return !/필수|반드시|꼭|절대/.test(nearby) && /좋겠|좋으|좋아|선호|가능하면|되도록|가급적/.test(nearby)
+      })
+      if (preferred) result.priorities[key] = 'preferred'
+    }
   }
   const weight = text.match(/(\d+(?:\.\d+)?)\s*kg\s*(?:이하|이내|안쪽|미만)/i)
   const screen = text.match(/(\d+(?:\.\d+)?)\s*(?:인치|형)\s*(?:이상|부터)/)
