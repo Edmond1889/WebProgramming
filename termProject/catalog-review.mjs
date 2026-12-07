@@ -1,7 +1,8 @@
-import {mkdir, open, readFile, rename, unlink, writeFile} from 'node:fs/promises'
+import {mkdir, readFile, writeFile} from 'node:fs/promises'
 import {createInterface} from 'node:readline/promises'
 import process, {stdin, stdout, argv} from 'node:process'
-import {laptops} from './data.js'
+import {laptops,baseLaptops} from './data.js'
+import {approvalFields,approvalHistory,saveApproval} from './catalog-history.mjs'
 
 // The URL identifies a listing. The model and configuration are checked separately.
 const sources = [
@@ -17,7 +18,7 @@ const sources = [
   ['82XM00H9KR','컴퓨존 1172022'],
   ['V3607VU-RP305','컴퓨존 1215274 · 운영체제 미포함']
 ]
-const fields = {price:'가격',resolution:'해상도',color:'색역'}
+const fields = approvalFields
 const approvedFile = new URL('./catalog-approved.json',import.meta.url)
 const reportDir = new URL('./.collection/',import.meta.url)
 const reportFile = new URL('report.json',reportDir)
@@ -113,7 +114,7 @@ async function scan() {
       const url=item.urls[field]
       const before=currentValue(p,field)
       const row={id:(index+1)+'-'+field,name:p.name,model:item.model,offer:item.offer,config:item.config,
-        field,url,before,checked:new Date().toISOString(),options:[]}
+        field,url,before,beforeApprovalId:p.updates[field]?.id ?? null,checked:new Date().toISOString(),options:[]}
       try {
         const source=await page(url)
         row.url=source.url
@@ -193,22 +194,37 @@ async function review(id) {
       console.log('적용하지 않았습니다.')
       return
     }
-    const lock=await open(lockFile,'wx')
-    try {
-      const data=JSON.parse(await readFile(approvedFile,'utf8'))
-      if(!same(data[p.name]?.[row.field]?.value??currentValue(p,row.field),row.before)) throw Error('검토 중 기준값이 변경되었습니다.')
-      data[p.name]??={}
-      data[p.name][row.field]={value:proposed.value,before:row.before,url:row.url,offer:row.offer,
-        config:row.config,excerpt:proposed.excerpt,checked:option?row.checked:new Date().toISOString(),approvedAt:new Date().toISOString()}
-      const temp=new URL('catalog-approved.tmp',approvedFile)
-      await writeFile(temp,JSON.stringify(data,null,2)+'\n')
-      await rename(temp,approvedFile)
-      console.log('승인값을 저장했습니다. 개발 페이지를 새로고침하거나 다시 빌드하십시오.')
-    } finally {await lock.close();await unlink(lockFile)}
+    const approvedAt=new Date().toISOString()
+    const result=await saveApproval({file:approvedFile,lockFile,row,proposed,
+      baseValue:currentValue(baseLaptops.find(item=>item.name===row.name),row.field),
+      checked:option?row.checked:approvedAt,approvedAt,method:option?'collected':'manual'})
+    console.log('승인값과 누적 이력 '+result.data[p.name][row.field].history.length+'건을 저장했습니다. 개발 페이지를 새로고침하거나 다시 빌드하십시오.')
   }finally{ui.close()}
 }
 
-if (['scan','review'].includes(argv[2])) {
-  try {if(argv[2]==='scan') await scan();else await review(argv[3])}
+async function history(name='',field) {
+  if(field && !Object.hasOwn(fields,field)) throw Error('항목은 price / resolution / color 중 선택하십시오.')
+  const data=JSON.parse(await readFile(approvedFile,'utf8'))
+  let count=0
+  for(const [product,updates] of Object.entries(data)) {
+    if(!product.toLowerCase().includes(name.toLowerCase())) continue
+    for(const [key,label] of Object.entries(fields)) {
+      if(field && key!==field) continue
+      const records=approvalHistory(updates[key])
+      if(!records.length) continue
+      console.log('\n'+product+' · '+label+' · '+records.length+'건')
+      for(const [index,record] of records.entries()) {
+        count++
+        console.log((index+1)+'. '+JSON.stringify(record.before)+' → '+JSON.stringify(record.value),
+          '\n출처:',record.url || '미기록','\n확인:',record.checked || '미기록','/ 승인:',record.approvedAt || '미기록',
+          '\n판매 구성:',record.offer || '미기록','/',record.config || '미기록','\n원문:',record.excerpt || '미기록')
+      }
+    }
+  }
+  if(!count) console.log('조건에 해당하는 승인 이력이 없습니다.')
+}
+
+if (['scan','review','history'].includes(argv[2])) {
+  try {if(argv[2]==='scan') await scan();else if(argv[2]==='review') await review(argv[3]);else await history(argv[3],argv[4])}
   catch(error){console.error(error.message);process.exitCode=1}
 }

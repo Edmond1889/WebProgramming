@@ -44,11 +44,14 @@ export const baseLaptops = [
   }
 ]
 
-export const laptops = baseLaptops.map(p => {
-  const updates = approved[p.name] || {}
+export function applyCatalogApprovals(products, approvals) {
+ return products.map(p => {
+  const updates = approvals[p.name] || {}
   return {...p, image:productImages[p.name], price:updates.price?.value ?? p.price, updates,
     display:{...p.display,...updates.resolution?.value,...updates.color?.value}}
-})
+ })
+}
+export const laptops = applyCatalogApprovals(baseLaptops,approved)
 
 export const tasks = {
   office: { label: '문서·온라인 강의', icon: 'Aa', ram: 8, activity: '강의와 필기 앱을 함께 사용', summary: '수업을 들으며 문서를 작성할 때 사용할 메모리를 확인합니다.' },
