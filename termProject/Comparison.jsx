@@ -3,8 +3,10 @@ import {memoryMargin, informationDates} from './guidance'
 import PurchaseCautions from './PurchaseCautions'
 import {selectedProgram} from './criteria'
 import {useState} from 'react'
+import ReviewEvidence from './ReviewEvidence'
+import {approvedExperiences} from './reviews.js'
 
-export default function Comparison({entries,remove,prefs}) {
+export default function Comparison({entries,remove,prefs,reviewApprovals}) {
   const [differencesOnly,setDifferencesOnly]=useState(false)
   const showOnlyDifferences=differencesOnly && entries.length>1
   if (!entries.length) return <div className="empty"><h3>아직 비교할 제품이 없습니다.</h3><p>조건 검색에서 제품을 최대 3개까지 추가하십시오.</p></div>
@@ -32,7 +34,8 @@ export default function Comparison({entries,remove,prefs}) {
       <tr><th scope="row">선호 조건</th>{entries.map(({p,preference})=><td key={p.name}>{preference.total?preference.total+'개 중 '+preference.met+'개 충족':'선택 없음'}{preference.unknown>0 && <p>{preference.unknown}개 미확인</p>}</td>)}</tr>
       <tr><th scope="row">현재 후보 안의 강점</th>{entries.map(({p,advantages,candidateCount})=><td key={p.name}>{advantages.join(' · ') || (candidateCount<2?'상대 비교 대상 부족':'다른 후보와 가격·무게·용량을 함께 비교하십시오.')}<p>비교 중 기본 조건 충족 {candidateCount}종 기준</p></td>)}</tr>
       <tr><th scope="row">메모리 여유</th>{entries.map(({p})=><td key={p.name}>{memoryMargin(p,prefs)}<p>CPU·GPU 성능 순위가 아닙니다.</p></td>)}</tr>
-      <tr><th scope="row">구매 전 확인</th>{entries.map(({p})=><td key={p.name}><PurchaseCautions p={p} prefs={prefs} compact/></td>)}</tr>
+      <tr><th scope="row">구매 전 확인</th>{entries.map(({p})=><td key={p.name}><PurchaseCautions p={p} prefs={prefs} reviewApprovals={reviewApprovals} compact/></td>)}</tr>
+      {entries.some(({p})=>approvedExperiences(p,prefs,reviewApprovals).length>0) && <tr><th scope="row">실사용 참고</th>{entries.map(({p})=><td key={p.name}>{approvedExperiences(p,prefs,reviewApprovals).length?<ReviewEvidence p={p} prefs={prefs} approvals={reviewApprovals}/>: '이 용도에 승인된 후기 없음'}</td>)}</tr>}
       <tr><th scope="row">정보 확인일</th>{entries.map(({p})=><td key={p.name}>가격 {informationDates(p).price}<p>화면 {informationDates(p).screen}</p><p>실시간 판매가가 아닙니다.</p></td>)}</tr>
       {entries[0].checks.map((check,index)=>showOnlyDifferences && new Set(entries.map(e=>e.checks[index].ok)).size<2?null:<tr key={check.label}><th scope="row">{check.label}<small>{check.kind==='purpose'?'용도 기준':check.kind==='program'?'프로그램 일부':check.optional?'선호':'필수'}</small></th>
         {entries.map(({p,checks})=>{

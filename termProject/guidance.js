@@ -1,5 +1,6 @@
 import {tasks, won} from './data.js'
 import {selectedProgram} from './criteria.js'
+import {approvedExperiences} from './reviews.js'
 
 export const storageGB = p => parseFloat(p.ssd)*(p.ssd.endsWith('TB')?1000:1)
 export const compareRoom = (a,b) => b.p.ram-a.p.ram || storageGB(b.p)-storageGB(a.p) || a.p.price-b.p.price
@@ -36,7 +37,7 @@ export function candidateHighlights(entries) {
   })
 }
 
-export function purchaseCautions(p, prefs) {
+export function purchaseCautions(p, prefs, reviewApprovals) {
   const cautions = []
   const add=(id,title,text,url=p.url)=>cautions.push({id,title,text,url})
   if(p.os==='미포함') add('os','설치·추가 비용','운영체제 설치와 라이선스 준비가 필요합니다. 제품 가격에 추가 비용이 포함되어 있지 않습니다.')
@@ -53,6 +54,7 @@ export function purchaseCautions(p, prefs) {
   if(program) add('program','프로그램 조건 일부 확인',program.unresolved.join(' · '),program.url)
   else if(prefs.task==='gaming') add('performance','게임 성능 추가 확인','외장 그래픽 유무만으로 게임별 프레임을 보장할 수 없습니다. 목표 게임·해상도·옵션과 노트북 GPU 전력·냉각 조건을 확인하십시오.')
   else if(prefs.task==='web' || prefs.task==='design') add('performance','실제 작업 속도 미확인','CPU·GPU의 실제 처리 속도와 냉각 성능은 측정하지 않았습니다. 사용할 프로그램과 프로젝트 규모의 요구 조건을 확인하십시오.')
+  for(const review of approvedExperiences(p,prefs,reviewApprovals))if(review.caution)add('experience-'+review.id,'실사용 참고 · '+review.source.site,review.caution+' 개인 경험이며 사용 환경은 원문과 상세 화면에서 확인하십시오.',review.source.url)
   const summaries = {
     os:'운영체제 설치·라이선스 비용을 별도로 확인하십시오.',
     mac:'사용할 프로그램과 주변기기의 macOS 지원 여부를 확인하십시오.',
@@ -64,7 +66,7 @@ export function purchaseCautions(p, prefs) {
     program:'메모리·OS 종류 외 CPU·GPU·OS 세부 조건은 추가 확인이 필요합니다.',
     performance:prefs.task==='gaming'?'목표 게임·옵션에서의 프레임은 별도 확인이 필요합니다.':'CPU·GPU의 실제 작업 속도는 측정하지 않았습니다.'
   }
-  return cautions.map(c=>({...c,summary:summaries[c.id]}))
+  return cautions.map(c=>({...c,summary:summaries[c.id]||c.text}))
 }
 
 export function memoryMargin(p,prefs) {

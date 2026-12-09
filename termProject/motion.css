@@ -1,0 +1,117 @@
+/* Short feedback for actions; layout and recommendation logic stay unchanged. */
+:root {
+  --motion-quick: 110ms;
+  --motion-normal: 190ms;
+  --motion-enter: 260ms;
+  --motion-ease: cubic-bezier(.2,.7,.25,1);
+  --focus-ring: 0 0 0 4px #165dff16;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion-quick) var(--motion-ease),
+    background-color var(--motion-normal), border-color var(--motion-normal),
+    color var(--motion-normal), box-shadow var(--motion-normal), opacity var(--motion-quick);
+}
+button:enabled:active { transform: translateY(1px) scale(.975); box-shadow: inset 0 2px 4px #101d3512; }
+button:disabled { transform: none; box-shadow: none; }
+button:focus-visible, a:focus-visible { outline: 3px solid #4079ed; outline-offset: 3px; }
+.primaryButton { box-shadow: 0 3px 8px #165dff18; }
+.primaryButton:enabled:active { box-shadow: inset 0 2px 5px #073a9c40; }
+.headerSearch, .money, select, textarea, .conditionOption {
+  transition: border-color var(--motion-normal), box-shadow var(--motion-normal), background-color var(--motion-normal);
+}
+.headerSearch:focus-within { box-shadow: var(--focus-ring); border-color: #3378ff; }
+.money:focus-within { border-color: #5088ee; box-shadow: var(--focus-ring); }
+textarea:focus-visible, select:focus-visible { border-color: #5088ee; box-shadow: var(--focus-ring); outline: 2px solid #5088ee; outline-offset: 2px; }
+.conditionOption { border-radius: 7px; }
+.conditionOption:has(.option input:checked) { background-color: #f2f6fd; }
+.option input[type=checkbox] { transition: box-shadow var(--motion-quick); }
+.option input[type=checkbox]:focus-visible { box-shadow: var(--focus-ring); }
+select:not(:disabled), input[type=range]:not(:disabled) { cursor: pointer; }
+a { transition: color var(--motion-quick), text-decoration-color var(--motion-quick); }
+.brand {
+  border-radius: 6px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: #165dff20;
+  transition: transform var(--motion-quick) var(--motion-ease), color var(--motion-quick),
+    background-color var(--motion-quick), box-shadow var(--motion-quick);
+}
+.brand:active { transform: translateY(1px) scale(.97); color: var(--blue); background-color: #eaf1ff; box-shadow: 0 0 0 5px #eaf1ff; }
+.brand:focus-visible { outline-offset: 8px; }
+.taskSelector button span { transition: background-color var(--motion-normal), color var(--motion-normal), box-shadow var(--motion-normal); }
+.taskSelector button[aria-pressed=true] span { box-shadow: 0 0 0 3px #165dff12; }
+.productCard {
+  transition: border-color var(--motion-normal), box-shadow var(--motion-normal);
+}
+.scenarioCard { transition: transform var(--motion-normal) var(--motion-ease), box-shadow var(--motion-normal), border-color var(--motion-normal); }
+.productCard:focus-within { border-color: #a6bfe8; }
+.productCard:has(.productActions button[aria-pressed=true]) { border-color: #82a9f3; box-shadow: 0 0 0 1px #82a9f333,0 5px 18px #18325809; }
+.scenarioVisual img, .photoFrame img { transition: transform 240ms var(--motion-ease); }
+.scenarioCopy em>span { transition: transform var(--motion-normal) var(--motion-ease); }
+.photoFrame { overflow: hidden; border-radius: 5px; }
+
+@media (hover:hover) and (pointer:fine) {
+  .brand:hover { color: var(--blue); text-decoration: none; }
+  button:enabled:hover { border-color: #91b1eb; box-shadow: 0 3px 9px #163c7510; }
+  .primaryButton:enabled:hover { background: #1253eb; box-shadow: 0 5px 14px #165dff30; transform: translateY(-1px); }
+  .scenarioCard:enabled:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #18325810; border-color: #afc5e9; }
+  .scenarioCard:hover .scenarioVisual img { transform: scale(1.035); }
+  .scenarioCard:hover .scenarioCopy em>span { transform: translateX(3px); }
+  .productCard:hover { border-color: #c1d0e6; box-shadow: 0 8px 24px #1832580b; }
+  .productCard:has(.productActions button[aria-pressed=true]):hover { border-color: #6898f0; box-shadow: 0 6px 22px #165dff12; }
+  .productPhoto:hover .photoFrame img { transform: scale(1.025); }
+  .loadMore button:enabled:hover { transform: translateY(-2px); }
+  .allCautions:enabled:hover { box-shadow: none; }
+  a:hover { color: #1649a7; text-decoration-color: currentColor; }
+  button:enabled:active, .primaryButton:enabled:active, .loadMore button:enabled:active { transform: translateY(1px) scale(.975); }
+  .scenarioCard:enabled:active { transform: translateY(0) scale(.99); }
+}
+/* Touch should have press feedback without a hover lift that remains after tapping. */
+@media (hover:none), (pointer:coarse) {
+  .scenarioCard:hover { transform: none; box-shadow: 0 5px 20px #18325805; }
+  .scenarioCard:enabled:active { transform: scale(.99); border-color: #91b1eb; }
+}
+
+@keyframes notefit-reveal {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notefit-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes notefit-dialog {
+  from { opacity: 0; transform: translateY(8px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notefit-selection {
+  from { opacity: .4; transform: scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notefit-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion:no-preference) {
+  .productCard { animation: notefit-reveal var(--motion-enter) var(--motion-ease) backwards; }
+  .productCard:nth-child(2) { animation-delay: 25ms; }
+  .productCard:nth-child(3) { animation-delay: 50ms; }
+  .productCard:nth-child(4) { animation-delay: 75ms; }
+  .productCard:nth-child(5) { animation-delay: 100ms; }
+  .productCard:nth-child(6) { animation-delay: 125ms; }
+  .conditionReview, .searchSummary, .reviewEvidence, .recovery { animation: notefit-fade 180ms var(--motion-ease); }
+  .compareTray { animation: notefit-reveal 210ms var(--motion-ease); }
+  .selectedPreviews>span { animation: notefit-selection 180ms var(--motion-ease); }
+  .productDetails[open], .reviewManager[open] { animation: notefit-dialog 180ms var(--motion-ease); }
+  .productDetails[open]::backdrop, .reviewManager[open]::backdrop { animation: notefit-fade 180ms ease-out; }
+}
+.interpretProgress::before {
+  content: ''; flex: 0 0 auto; width: 15px; height: 15px;
+  border: 2px solid #bfd0ee; border-top-color: var(--blue); border-radius: 50%;
+  animation: notefit-spin 900ms linear infinite;
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button, .brand, .scenarioVisual img, .photoFrame img { transform: none !important; }
+}

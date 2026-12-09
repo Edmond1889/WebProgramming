@@ -2,6 +2,7 @@ import {evaluate, won} from './data.js'
 import {withinWeight} from './purchase-conditions.js'
 
 export function explainRecommendation(p, prefs, {checks}) {
+  if(!prefs.task)return '입력한 제품명 또는 모델명과 일치하는 제품입니다. 주 용도를 선택하기 전에는 사용 적합성을 판단하지 않습니다.'
   const purpose = checks.filter(c=>c.kind==='purpose')
   if (purpose.some(c=>c.ok===false)) return '원하시는 작업에 필요한 기본 기준을 충족하지 못했습니다. 부족한 항목을 먼저 확인하십시오.'
   if (purpose.some(c=>c.ok===null)) return '원하시는 작업에 맞는지 판단하려면 화면 사양 등 아직 확인되지 않은 정보를 확인해야 합니다.'

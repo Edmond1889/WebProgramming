@@ -11,16 +11,17 @@ const booleanFields=['recent','light','large','soft','storage','windows','budget
 export const sessionKey='notefit.session.v1'
 
 export function cleanSession(value,products){
-  if(!value || value.version!==1 || !value.prefs || !['office','web','design','gaming'].includes(value.prefs.task)) return null
+  if(!value || value.version!==1 || !value.prefs || !['','office','web','design','gaming'].includes(value.prefs.task)) return null
   const input=value.prefs,prefs={task:input.task,budget:0,program:'',priorities:{}}
   for(const key of booleanFields)prefs[key]=input[key]===true
   for(const [key,[min,max]] of Object.entries(numberFields))if(Number.isFinite(input[key]) && input[key]>=min && input[key]<=max)prefs[key]=input[key]
   if(prefs.budget && !Number.isInteger(prefs.budget))prefs.budget=Math.floor(prefs.budget)
   const programByTask={office:'office2024',web:'vscode',design:'photoshop',gaming:'valorant'}
-  if(input.program===programByTask[prefs.task])prefs.program=input.program
+  if(programByTask[prefs.task] && input.program===programByTask[prefs.task])prefs.program=input.program
   for(const key of ['light','large','storage','recent','windows'])if(input.priorities?.[key]==='preferred')prefs.priorities[key]='preferred'
   const names=new Set(products.map(p=>p.name))
   const saved=Array.isArray(value.saved)?[...new Set(value.saved.filter(name=>names.has(name)))].slice(0,3):[]
+  if(!prefs.task && !(typeof value.query==='string' && value.query.trim()) && !saved.length)return null
   return {prefs,saved,query:typeof value.query==='string'?value.query.slice(0,100):'',sort:sorts.has(value.sort)?value.sort:'preference',compare:value.compare===true && saved.length>0,includeOthers:value.includeOthers===true}
 }
 
@@ -29,5 +30,5 @@ export function readSession(products){
 }
 
 export function writeSession(value){
-  try{if(value.prefs.task)localStorage.setItem(sessionKey,JSON.stringify({version:1,...value}));else localStorage.removeItem(sessionKey)}catch{/* Browsing remains available when local storage is blocked. */}
+  try{if(value.prefs.task || value.query?.trim() || value.saved?.length)localStorage.setItem(sessionKey,JSON.stringify({version:1,...value}));else localStorage.removeItem(sessionKey)}catch{/* Browsing remains available when local storage is blocked. */}
 }

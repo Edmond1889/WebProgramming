@@ -1,0 +1,192 @@
+/* Shared visual hierarchy; component layout remains in style.css. */
+:root {
+  font-family: 'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif;
+  color: #243249;
+  background: #f6f8fb;
+  --blue: #2463eb;
+  --navy: #15253f;
+  --line: #e2e8f0;
+  --muted: #63748c;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button { border-radius: 8px; border-color: #dce3ed; }
+button, input, select, textarea { line-height: 1.55; }
+a { color: #2c5ca5; }
+header { border-bottom-color: #e7ecf3; }
+.utility { background: #f9fafc; color: #6b7b91; border-bottom: 1px solid #edf1f6; }
+.bar, main { max-width: 1320px; }
+.bar { min-height: 88px; gap: 28px; }
+.brand { font-weight: 800; }
+.headerSearch { border: 1px solid #dce4ef; border-radius: 10px; min-width: 0; background: #f9fbfd; }
+.headerSearch .search { background: transparent; padding: 12px 15px; }
+.headerSearch button { padding: 10px 19px; }
+nav { gap: 4px; }
+nav button { font-size: 12px; padding: 10px 12px; color: #65758b; }
+nav button[aria-pressed=true] { background: #edf3ff; color: #2059c7; }
+.breadcrumb { padding: 18px 0; color: #708198; }
+.guideHero { border-radius: 16px; padding: 36px 40px; background: linear-gradient(115deg,#162942,#1a3153); }
+.guideHero:after { content: none; }
+.guideHero h1 { font-size: clamp(28px,3vw,38px); line-height: 1.4; letter-spacing: -.055em; }
+.guideHero .heading p, .guideHero p { color: #c2cede; line-height: 1.8; }
+.heroGuide { border-left: 1px solid #ffffff1f; padding-left: 30px; }
+.heroGuide li>b { border-color: #718bac60; border-radius: 8px; background: #ffffff05; }
+.heroGuide strong { font-weight: 600; }
+.heroFacts { margin-top: 20px; color: #bacadd; }
+.heroFacts span+span:before { border-color: #6982a0; }
+.eyebrow { font-size: 10px; letter-spacing: .12em; }
+.scenarioGallery { margin-top: 32px; }
+.scenarioHeading h2, .sectionIntro h2 { font-size: 23px; color: #1b2f4c; }
+.scenarioHeading>p, .sectionIntro>p { color: #687b94; }
+.scenarioGrid { gap: 18px; }
+.scenarioCard { border-color: #e0e6ef; border-radius: 14px; box-shadow: 0 3px 14px #21385604; }
+.scenarioVisual { background: #f7f9fc; padding-top: 24px; }
+.scenarioVisual img { height: 112px; }
+.scenarioVisual b { color: #45607f; font-size: 10px; border: 1px solid #e7edf5; border-radius: 6px; }
+.scenarioCopy { padding: 19px; gap: 8px; }
+.scenarioCopy strong { color: #203650; font-size: 16px; }
+.scenarioCopy>span { color: #647890; line-height: 1.7; }
+.scenarioCopy small { color: #48617f; font-size: 11px; }
+.scenarioCopy em { border-top: 1px solid #edf1f6; padding-top: 12px; }
+.sectionIntro { margin-top: 28px; }
+.taskSelector { border-radius: 12px; border-color: #dfe6f0; }
+.taskSelector button { padding-top: 17px; padding-bottom: 17px; font-size: 13px; }
+.taskSelector button[aria-pressed=true] { background: #f0f5ff; box-shadow: inset 0 -2px var(--blue); }
+.taskSelector button span { border-radius: 8px; }
+.startPrompt { padding: 24px; border-color: #d6e0ee; border-radius: 12px; background: #fbfcfe; }
+.startPrompt b { font-size: 14px; font-weight: 600; }
+.intake { border-radius: 14px; border-color: #dfe6ef; padding: 28px; gap: 28px; }
+.intakeIntro h2 { font-size: 21px; line-height: 1.6; color: #263c5a; }
+.intakeIntro p, .interpretHelp, .inputHelp { color: #657890; line-height: 1.8; }
+.interpretMethod select { border-radius: 7px; }
+.sentenceEntry textarea { background: #fbfcfe; border-color: #d9e2ef; border-radius: 9px; font-size: 14px; padding: 13px 15px; }
+.sentenceEntry button { border-radius: 9px; }
+.inputExamples { gap: 7px; margin: 12px 0; }
+.inputExamples button { color: #536c8c; background: #fafcfe; border-color: #e2e9f2; border-radius: 6px; }
+.reviewHeader h2 { color: #1b3151; }
+.reviewHeader p { color: #657890; }
+.reviewOverview { background: #f7f9fc; border-color: #e2e9f2; border-radius: 10px; }
+.reviewOverview>div+div { border-color: #e2e9f2; }
+.reviewOverview span { color: #657992; }
+.reviewOverview strong { color: #233d5f; font-size: 21px; }
+.reviewTags li { border: 1px solid #dfe8f6; border-radius: 6px; background: #fafcff; color: #46668f; }
+.draftLabel { background: #f8faff; color: #3c65a2; border-color: #d8e5fa; border-radius: 6px; }
+.reviewNotes { border-radius: 8px; background: #f7f9fc; }
+.priorityHelp { background: #f7f9fc; color: #5e738f; line-height: 1.8; }
+.reviewActions { padding-top: 20px; }
+.reviewActions button { min-height: 40px; }
+.evidencePanel, .purchaseFilters, .decisionGuide { border-radius: 12px; border-color: #dfe6ef; }
+.evidencePanel { padding: 22px; }
+.evidenceColumns p { color: #52657d; }
+.purchaseFilters { padding: 20px; }
+.conditionOption { padding: 0 6px 8px; }
+.option { color: #344d6c; }
+.option small, .purposeRequirement { color: #687d96; }
+.priorityControl { color: #61748d; }
+.purchaseFilters fieldset { margin-top: 22px; }
+.money { border-radius: 8px; background: #fff; padding: 10px 12px; }
+.money input { color: #263f62; }
+.toolbar h2 { font-size: 22px; color: #223a59; }
+.toolbar em { color: var(--blue); }
+.order { font-size: 12px; color: #687c95; }
+.resultControls { padding: 12px 0 15px; }
+.resultExplanation { background: transparent; padding: 0; color: #62778f; line-height: 1.8; }
+.activeConditions button { border-color: #dbe5f4; background: #f3f7ff; color: #466b9e; border-radius: 6px; }
+.searchSummary { border-radius: 9px; border-color: #dfe7f2; background: #fbfcff; }
+.decisionGuide { padding: 20px; }
+.decisionGuide h3 { color: #263d5c; font-size: 17px; }
+.decisionAxes { gap: 12px; }
+.decisionAxes>div { background: #f8fafc; border: 1px solid #edf1f6; padding: 15px; border-radius: 9px; }
+.decisionAxes h4 { color: #60758f; font-size: 12px; }
+.decisionAxes strong { color: #253e60; font-size: 16px; line-height: 1.6; }
+.decisionAxes p { color: #657b96; line-height: 1.7; }
+.decisionAxes button { background: #fff; border-color: #dce5f1; border-radius: 7px; }
+.decisionAxes button[aria-pressed=true] { background: var(--blue); }
+.decisionGuide .decisionMethod, .catalogFreshness { color: #687c95; }
+.cards { gap: 22px; }
+.productCard { border-radius: 14px; border-color: #dfe6ef; box-shadow: 0 3px 14px #1c345504; }
+.productPhoto { background: #f9fafc; border-color: #edf1f6; border-radius: 10px; }
+.photoBrand { color: #59708d; font-size: 12px; }
+.productTitle h3 { color: #1c304e; font-size: 22px; font-weight: 700; line-height: 1.5; }
+.modelCode { color: #71839a; font-size: 11px; }
+.priceBlock strong { color: #1b3355; font-size: 26px; }
+.priceBlock span { font-size: 11px; }
+.fitBadges li { background: #f0f5ff; border-color: #dbe6f8; color: #426ca4; border-radius: 5px; }
+.easyReason { background: #f7f9fc; border: 1px solid #e5ebf3; border-radius: 9px; padding: 13px 15px; }
+.easyReason h4 { color: #3d5d86; }
+.easyReason p { color: #4c617d; line-height: 1.85; }
+.keySpecs { padding-top: 12px; padding-bottom: 12px; }
+.keySpecs span { color: #687d96; font-size: 11px; }
+.keySpecs b { color: #2f4767; }
+.preferenceSummary { border-color: #e9edf3; }
+.cautionSummary { background: #fffbf4; border-left-color: #e4d0a9; border-radius: 7px; }
+.cautionSummary p { color: #78684f; }
+.productFoot { background: #fcfdff; padding-top: 15px; padding-bottom: 15px; border-color: #e8edf4; }
+.productActions button { min-height: 38px; border-radius: 8px; }
+.productFoot .detailsButton { color: #536b8b; }
+.productFoot button[aria-pressed=true] { color: white; }
+.compareTray { border-radius: 12px; padding: 15px 20px; background: #1c3150; box-shadow: 0 8px 28px #16294426; }
+.compareTray small { color: #c2cee0; }
+.comparisonScroll { border-radius: 12px; }
+.comparisonTable thead th, .comparisonTable thead tr>th:first-child { background: #f0f4fa; }
+.comparisonTable tbody th { background: #f8fafc; color: #3c5576; }
+.comparisonTable .different td { background: #f4f7fc; }
+.productDetails, .reviewManager { border-radius: 16px; box-shadow: 0 24px 80px #15253f35; }
+.detailHeader, .reviewManagerHeader { border-color: #e7edf5; }
+.detailHeader h2, .reviewManagerHeader h2 { color: #243b5a; }
+.reviewCandidate { border-radius: 11px; border-color: #e0e7f0; }
+.reviewManagerIntro { background: #f4f7fc; border-radius: 9px; color: #536b8b; }
+.reviewEvidence { border-radius: 9px; background: #f7faf8; }
+footer { color: #687d97; font-size: 11px; }
+
+@media (max-width:1100px) {
+  .bar { gap: 20px; }
+  .guideHero { padding: 30px; }
+  .heroGuide { padding-left: 20px; }
+  .intake { padding: 24px; gap: 22px; }
+  .productTitle h3 { font-size: 21px; }
+  .priceBlock strong { font-size: 24px; }
+}
+@media (max-width:800px) {
+  .bar { padding-top: 16px; padding-bottom: 16px; gap: 14px; }
+  .guideHero { gap: 20px; }
+  .heroGuide { min-width: 230px; }
+  .intake { gap: 18px; }
+}
+@media (max-width:650px) {
+  .scenarioGrid { gap: 12px; }
+  .scenarioVisual { padding: 20px 12px 10px; }
+  .scenarioVisual img { height: 82px; }
+  .scenarioCopy { padding: 14px; gap: 7px; }
+  .scenarioCopy strong { font-size: 14px; }
+  .scenarioCopy>span { font-size: 11px; line-height: 1.7; }
+  .scenarioCopy em { font-size: 11px; }
+  .decisionAxes>div { padding: 14px; }
+  .productDetails { border-radius: 12px; }
+}
+@media (max-width:560px) {
+  .utility { font-size: 9px; }
+  .bar { column-gap: 10px; }
+  nav { gap: 0; }
+  nav button { font-size: 11px; padding: 8px; }
+  .headerSearch .search { padding: 11px 12px; font-size: 12px; }
+  .headerSearch button { padding: 10px 16px; font-size: 12px; }
+  .guideHero { padding: 26px 23px; border-radius: 13px; }
+  .guideHero h1 { font-size: 29px; }
+  .heading p { font-size: 12px; }
+  .scenarioHeading h2, .sectionIntro h2 { font-size: 21px; }
+  .taskSelector button { font-size: 11px; padding: 14px 10px; }
+  .intake { padding: 20px; border-radius: 12px; }
+  .intakeIntro h2 { font-size: 20px; }
+  .reviewOverview strong { font-size: 14px; }
+  .reviewOverview>div { padding: 13px 10px; }
+  .purchaseFilters { padding: 19px; }
+  .conditionOption { padding-left: 4px; padding-right: 4px; }
+  .toolbar h2 { font-size: 20px; }
+  .productTitle h3 { font-size: 21px; }
+  .priceBlock strong { font-size: 26px; }
+  .easyReason { padding: 12px 13px; }
+  .productPhoto { border-radius: 8px; }
+  .productActions button { min-height: 40px; }
+  .compareTray { padding: 14px; }
+}
