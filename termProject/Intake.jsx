@@ -84,7 +84,7 @@ export default function Intake({apply, filters, program}) {
         <div><span>사용 목적</span><strong>{tasks[draft.task]?.label ?? '선택 필요'}</strong></div>
         <div><span>{draft.soft ? '희망 예산' : '최대 예산'}</span>
           <strong>{draft.budgetNeedsReview ? '확인 필요' : draft.budget ? draft.budget+'만원'+(draft.budgetExclusive?' 미만':' 이하') : '제한 없음'}</strong></div>
-        <div><span>추가 조건 중요도</span><strong>{extras.length ? '필수 '+(extras.length-preferredCount)+' · 선호 '+preferredCount : '지정 없음'}</strong></div>
+        <div><span>추가 조건 중요도</span><strong className="reviewPriorityCounts">{extras.length ? <><b>필수 {extras.length-preferredCount}</b><b>선호 {preferredCount}</b></> : '지정 없음'}</strong></div>
       </div>
       {extras.length > 0 && <ul className="reviewTags">{extras.map(item => <li key={item.label}>{item.preferred?'선호':'필수'} · {item.label}</li>)}</ul>}
       {program && <p className="reviewProgram">{draft.task===program.task?program.label+' 프로그램 조건도 함께 유지됩니다.':'용도가 변경되어 기존 프로그램 선택은 해제됩니다.'}</p>}
