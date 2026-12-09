@@ -1,11 +1,12 @@
 import approved from './catalog-approved.json' with { type: 'json' }
 import productImages from './product-images.json' with { type: 'json' }
+import additionalLaptops from './additional-laptops.json' with { type: 'json' }
 import {programChecks} from './criteria.js'
 import {withinWeight, withinScreen, weightLimitLabel, screenLimitLabel} from './purchase-conditions.js'
 const apple = 'https://www.apple.com/kr/shop/buy-mac/'
 const dell = 'https://www.dell.com/ko-kr/shop/laptop-computers/spd/'
 
-export const baseLaptops = [
+export const legacyLaptops = [
   {
     name: '삼성 갤럭시북5 프로 NT940XHA-K51A', os: 'Windows 11', display: { width: 2880, height: 1800, gamut: 'DCI-P3 컬러 볼륨 120%', type: 'volume', url: 'https://news.samsung.com/global/samsung-diversifies-ai-pc-lineup-with-new-galaxy-book5-pro-and-galaxy-book5-360' }, year: 2025, price: 2399000,
     screen: 14, weight: 1.23, chip: 'Core Ultra 5 226V', graphics: 'Intel Arc 130V',
@@ -44,6 +45,8 @@ export const baseLaptops = [
   }
 ]
 
+export const baseLaptops = [...legacyLaptops,...additionalLaptops]
+
 export function applyCatalogApprovals(products, approvals) {
  return products.map(p => {
   const updates = approvals[p.name] || {}
@@ -75,10 +78,15 @@ export function evaluate(p, prefs, year = new Date().getFullYear()) {
     reason: task.activity + '하는 용도로 ' + task.ram + 'GB 이상을 기준으로 삼습니다. 이 제품은 ' +
       p.ram + 'GB로 ' + (memoryOK ? '기준을 충족합니다.' : '기준보다 부족합니다.')
   }]
-  if (task.minStorage || prefs.storage) {
-    const minimum = Math.max(task.minStorage || 0, prefs.storage ? (prefs.storageMin ?? 512) : 0)
+  if (task.minStorage) {
+    const capacity=parseFloat(p.ssd)*(p.ssd.endsWith('TB')?1000:1)
+    checks.push({label:'편집용 기본 저장 공간',kind:'purpose',ok:capacity>=task.minStorage,
+      reason:'편집 용도의 기본 SSD 기준은 '+task.minStorage+'GB이며 이 구성은 '+p.ssd+'입니다.'})
+  }
+  if (prefs.storage) {
+    const minimum = prefs.storageMin ?? 512
     const storageGB = parseFloat(p.ssd) * (p.ssd.endsWith('TB') ? 1000 : 1)
-    checks.push({label:'파일 보관 공간', kind:task.minStorage?'purpose':'purchase', optional:!task.minStorage && isPreferred(prefs,'storage'), ok:storageGB >= minimum,
+    checks.push({label:'파일 보관 공간', kind:'purchase', optional:isPreferred(prefs,'storage'), ok:storageGB >= minimum,
       reason:'파일 보관에 적용한 내부 SSD 기준은 ' + minimum +
         'GB 이상입니다. 이 구성의 저장 공간은 ' + p.ssd + '입니다.'})
   }

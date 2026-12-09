@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
-import {laptops, evaluate} from './data.js'
+import {legacyLaptops,applyCatalogApprovals,evaluate,laptops as allLaptops} from './data.js'
 import {alternatives, explainRecommendation} from './recommendations.js'
 import {interpret} from './intent.mjs'
 import {assessCandidates,candidateHighlights,compareRoom,purchaseCautions,memoryMargin,informationDates} from './guidance.js'
 import {selectedProgram} from './criteria.js'
 
 const office = {task:'office',budget:150}
+// Keep the original 11-model regression expectations, and test the expanded catalog separately.
+const laptops=applyCatalogApprovals(legacyLaptops,{})
 const count = prefs => laptops.filter(p=>evaluate(p,prefs,2026).status==='추천').length
 const neo = laptops.find(p=>p.name==='MacBook Neo 13')
 const dell = laptops.find(p=>p.name==='Dell 14 DC14250')
@@ -28,7 +30,14 @@ assert.equal(count({task:'gaming',budget:150}),0)
 assert.equal(count({task:'gaming',budget:150,soft:true}),2)
 assert.equal(count({task:'design',budget:200,storage:true,priorities:{storage:'preferred'}}),0,'Preferences cannot relax purpose criteria')
 const designNeo = evaluate(neo,{task:'design',storage:true,priorities:{storage:'preferred'}})
-assert.equal(designNeo.checks.find(c=>c.label==='파일 보관 공간').optional,false)
+assert.equal(designNeo.checks.find(c=>c.label==='편집용 기본 저장 공간').optional,undefined)
+assert.equal(designNeo.checks.find(c=>c.label==='편집용 기본 저장 공간').ok,false)
+assert.equal(designNeo.checks.find(c=>c.label==='파일 보관 공간').optional,true)
+const air=allLaptops.find(p=>p.name==='MacBook Air 13 M5')
+const preferStorage=evaluate(air,{task:'design',storage:true,storageMin:1000,priorities:{storage:'preferred'}})
+assert.equal(preferStorage.status,'추천','Extra storage preference must not replace the 512GB purpose requirement')
+assert.equal(preferStorage.preference.met,0)
+assert.equal(evaluate(air,{task:'design',storage:true,storageMin:1000}).status,'조건 불일치')
 assert.doesNotMatch(explainRecommendation(neo,{task:'design'},designNeo),/기준을 충족합니다/)
 assert.match(explainRecommendation(neo,office,evaluate(neo,office)),/온라인 강의|발표 자료/)
 assert.ok(alternatives(laptops,{task:'gaming',budget:150})[0].products.length>0)

@@ -1,0 +1,281 @@
+[
+  {
+    "name": "ASUS 비보북 16 M1605YA-R7525 WIN11 16GB",
+    "model": "M1605YA-R7525",
+    "chip": "Ryzen 5 7430U",
+    "graphics": "Radeon Graphics",
+    "screen": 16,
+    "weight": 1.88,
+    "ram": 16,
+    "ssd": "512GB",
+    "os": "Windows 11",
+    "price": 958060,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=108390794",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1200,
+      "gamut": "미확인 (판매 구성 색역 미표기)",
+      "type": "unknown",
+      "url": "https://prod.danawa.com/info/?pcode=108390794"
+    },
+    "collection": {
+      "model": "M1605YA-R7525",
+      "offer": "ASUS 비보북 16 M1605YA-R7525 WIN11 16GB램 (SSD 512GB)"
+    }
+  },
+  {
+    "name": "ASUS 젠북 14 OLED UX3405CA-PZ222W",
+    "model": "UX3405CA-PZ222W",
+    "chip": "Core Ultra 5 225H",
+    "graphics": "Intel Arc 130T",
+    "screen": 14,
+    "weight": 1.28,
+    "ram": 16,
+    "ssd": "512GB",
+    "os": "Windows 11",
+    "price": 1800000,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=74248757",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 2880,
+      "height": 1800,
+      "gamut": "DCI-P3: 100%",
+      "type": "p3",
+      "url": "https://prod.danawa.com/info/?pcode=74248757"
+    },
+    "collection": {
+      "model": "UX3405CA-PZ222W",
+      "offer": "ASUS 젠북 14 UX3405CA-PZ222W (SSD 512GB)"
+    }
+  },
+  {
+    "name": "에이서 스위프트 GO 14 OLED SFG14-42-R16Z",
+    "model": "SFG14-42-R16Z",
+    "chip": "Ryzen 7 7840U",
+    "graphics": "Radeon 780M",
+    "screen": 14,
+    "weight": 1.3,
+    "ram": 16,
+    "ssd": "512GB",
+    "os": "미포함",
+    "price": 1699000,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=27570647",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 2880,
+      "height": 1800,
+      "gamut": "DCI-P3: 100%",
+      "type": "p3",
+      "url": "https://prod.danawa.com/info/?pcode=27570647"
+    },
+    "collection": {
+      "model": "SFG14-42-R16Z",
+      "offer": "에이서 스위프트 GO 14 OLED SFG14-42-R16Z (SSD 512GB)"
+    }
+  },
+  {
+    "name": "레노버 아이디어패드 Slim 5 14AHP10 83HV0018KR WIN11",
+    "model": "83HV0018KR",
+    "chip": "Ryzen 7 8845HS",
+    "graphics": "Radeon 780M",
+    "screen": 14,
+    "weight": 1.39,
+    "ram": 32,
+    "ssd": "512GB",
+    "os": "Windows 11",
+    "price": 2400910,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=102123530",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1200,
+      "gamut": "DCI-P3: 120%",
+      "type": "volume",
+      "url": "https://prod.danawa.com/info/?pcode=102123530"
+    },
+    "collection": {
+      "model": "83HV0018KR",
+      "offer": "레노버 아이디어패드 Slim5 14AHP10 83HV0018KR WIN11 (SSD 512GB)"
+    }
+  },
+  {
+    "name": "삼성 갤럭시북4 NT750XGR-A51A WIN11",
+    "model": "NT750XGR-A51A",
+    "chip": "Core i5-1335U",
+    "graphics": "Intel Iris Xe",
+    "screen": 15.6,
+    "weight": 1.55,
+    "ram": 16,
+    "ssd": "256GB",
+    "os": "Windows 11",
+    "price": 1237800,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=44762513",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1080,
+      "gamut": "미확인 (판매 구성 색역 미표기)",
+      "type": "unknown",
+      "url": "https://prod.danawa.com/info/?pcode=44762513"
+    },
+    "collection": {
+      "model": "NT750XGR-A51A",
+      "offer": "삼성전자 갤럭시북4 NT750XGR-A51A WIN11 (SSD 256GB)"
+    }
+  },
+  {
+    "name": "HP 빅터스 15-fa2005AX 16GB",
+    "model": "15-fa2005AX",
+    "chip": "Core 5 210H",
+    "graphics": "GeForce RTX 4050",
+    "screen": 15.6,
+    "weight": 2.29,
+    "ram": 16,
+    "ssd": "512GB",
+    "os": "미포함",
+    "price": 1448000,
+    "gpu": true,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=72985217",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1080,
+      "gamut": "NTSC: 45%",
+      "type": "limited",
+      "url": "https://prod.danawa.com/info/?pcode=72985217"
+    },
+    "collection": {
+      "model": "15-fa2005AX",
+      "offer": "HP 빅터스 15-fa2005AX 16GB램 (SSD 512GB)"
+    }
+  },
+  {
+    "name": "MSI 모던 15 B13M-i5 WIN11",
+    "model": "B13M-i5",
+    "chip": "Core i5-1335U",
+    "graphics": "Intel Iris Xe",
+    "screen": 15.6,
+    "weight": 1.7,
+    "ram": 8,
+    "ssd": "512GB",
+    "os": "Windows 11",
+    "price": 1210000,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=19753595",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1080,
+      "gamut": "미확인 (판매 구성 색역 미표기)",
+      "type": "unknown",
+      "url": "https://prod.danawa.com/info/?pcode=19753595"
+    },
+    "collection": {
+      "model": "B13M-i5",
+      "offer": "MSI 모던시리즈 모던 15 B13M-i5 WIN11 (SSD 512GB)"
+    }
+  },
+  {
+    "name": "레노버 아이디어패드 Slim 3 14AHP10 83K9000EKR 16GB",
+    "model": "83K9000EKR",
+    "chip": "Ryzen 5 8640HS",
+    "graphics": "Radeon 760M",
+    "screen": 14,
+    "weight": 1.43,
+    "ram": 16,
+    "ssd": "512GB",
+    "os": "미포함",
+    "price": 1089000,
+    "gpu": false,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=77313662",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1200,
+      "gamut": "NTSC: 45%",
+      "type": "limited",
+      "url": "https://prod.danawa.com/info/?pcode=77313662"
+    },
+    "collection": {
+      "model": "83K9000EKR",
+      "offer": "레노버 아이디어패드 Slim3 14AHP10 83K9000EKR 16GB램 (SSD 512GB)"
+    }
+  },
+  {
+    "name": "레노버 LOQ 15AHP10 R7 5060 WIN11",
+    "model": "15AHP10",
+    "chip": "Ryzen 7 250",
+    "graphics": "GeForce RTX 5060",
+    "screen": 15.6,
+    "weight": 2.4,
+    "ram": 16,
+    "ssd": "512GB",
+    "os": "Windows 11",
+    "price": 1965000,
+    "gpu": true,
+    "source": "다나와 일반 최저가 · 해당 판매 구성",
+    "url": "https://prod.danawa.com/info/?pcode=97471397",
+    "verified": {
+      "price": "2026-12-10",
+      "resolution": "2026-12-10",
+      "color": "2026-12-10"
+    },
+    "display": {
+      "width": 1920,
+      "height": 1080,
+      "gamut": "sRGB: 100%",
+      "type": "srgb",
+      "url": "https://prod.danawa.com/info/?pcode=97471397"
+    },
+    "collection": {
+      "model": "15AHP10",
+      "offer": "레노버 LOQ 15AHP10 R7 5060 WIN11 (SSD 512GB)"
+    }
+  }
+]

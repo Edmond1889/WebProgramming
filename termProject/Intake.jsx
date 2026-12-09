@@ -37,7 +37,7 @@ export default function Intake({apply, filters, program}) {
     ['light','무게 '+weightLimitLabel(draft)],
     ['large','화면 '+screenLimitLabel(draft)],
     ['windows','Windows 기본 설치'],['storage',storageLimitLabel(draft)],['recent','최근 출시 모델']
-  ].filter(([key])=>draft[key]).map(([key,label])=>({label,preferred:isPreferred(draft,key) && !(key==='storage' && draft.task==='design')})) : []
+  ].filter(([key])=>draft[key]).map(([key,label])=>({label,preferred:isPreferred(draft,key)})) : []
   const preferredCount = extras.filter(item=>item.preferred).length
 
   return <section className="intake">

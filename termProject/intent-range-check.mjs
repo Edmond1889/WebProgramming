@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import {interpret} from './intent.mjs'
-import {laptops,evaluate} from './data.js'
+import {legacyLaptops,applyCatalogApprovals,evaluate} from './data.js'
 import {alternatives,explainRecommendation} from './recommendations.js'
 import {weightLimitLabel,screenLimitLabel,storageLimitLabel} from './purchase-conditions.js'
+const laptops=applyCatalogApprovals(legacyLaptops,{})
 
 // Expectations are written independently of the parser, including neutral wording and boundaries.
 const cases=[

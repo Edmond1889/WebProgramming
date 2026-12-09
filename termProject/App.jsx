@@ -4,10 +4,12 @@ import Intake from './Intake'
 import Evidence from './Evidence'
 import DecisionGuide from './DecisionGuide'
 import PurchaseCautions from './PurchaseCautions'
+import ScenarioGallery from './ScenarioGallery.jsx'
+import {readSession,writeSession} from './journeys.js'
 import {assessCandidates, compareRoom, memoryMargin, informationDates} from './guidance'
 import {selectedProgram} from './criteria'
 import {weightLimitLabel,screenLimitLabel,storageLimitLabel,budgetLimitLabel} from './purchase-conditions.js'
-import {useId, useRef, useState} from 'react'
+import {useEffect,useId, useRef, useState} from 'react'
 import {laptops, tasks, evaluate, won, isPreferred, checkLabel} from './data'
 import './style.css'
 
@@ -36,8 +38,8 @@ function Filters({prefs, change, reset, review=false}) {
     <fieldset><legend>필요한 조건과 중요도</legend>{options.map(([key,label,hint])=>
       <div className="conditionOption" key={key}><label className="option"><input type="checkbox" checked={prefs[key]} onChange={e=>change(key,e.target.checked)}/>
         <span>{label}<small>{key==='light'?'허용할 본체 무게를 선택합니다.':key==='large'?'상한 또는 하한과 경계를 선택합니다.':key==='storage'?storageLimitLabel(prefs):hint}</small></span></label>
-        {prefs[key] && <label className="priorityControl">중요도<select aria-label={label+' 중요도'} value={key==='storage' && prefs.task==='design'?'required':isPreferred(prefs,key)?'preferred':'required'} disabled={key==='storage' && prefs.task==='design'} onChange={e=>change('priorities',{...prefs.priorities,[key]:e.target.value})}><option value="required">필수</option><option value="preferred">선호</option></select></label>}
-        {key==='storage' && prefs.task==='design' && <small className="purposeRequirement">편집 용도에서는 SSD 512GB가 기본 기준으로 적용됩니다.</small>}
+        {prefs[key] && <label className="priorityControl">중요도<select aria-label={label+' 중요도'} value={isPreferred(prefs,key)?'preferred':'required'} onChange={e=>change('priorities',{...prefs.priorities,[key]:e.target.value})}><option value="required">필수</option><option value="preferred">선호</option></select></label>}
+        {key==='storage' && prefs.task==='design' && <small className="purposeRequirement">편집 기본 512GB는 필수입니다. 그 이상의 추가 용량은 선호로 둘 수 있습니다.</small>}
         {key==='storage' && prefs.storage && <label>최소 저장 공간 <select aria-label="최소 저장 공간" value={prefs.storageMin??512} onChange={e=>change('storageMin',Number(e.target.value))}>
           {[...new Set([128,256,512,1000,2000,prefs.storageMin??512])].sort((a,b)=>a-b).map(n=><option key={n} value={n}>{n}GB 이상</option>)}</select></label>}
         {key==='light' && prefs.light && <label>최대 무게 <select value={prefs.weightLimit??1.5} onChange={e=>change('weightLimit',Number(e.target.value))}>
@@ -78,9 +80,9 @@ function Product({entry, selected, toggle, prefs}) {
   const pending=checks.filter(c=>!c.optional && c.ok===null)
   const preferredGaps=checks.filter(c=>c.optional && c.ok!==true)
   const priceGap=prefs.budget*10000-p.price
-  const modelCode=p.name.match(/(?:NT[0-9A-Z-]+|16Z[0-9A-Z-]+|BB[0-9A-Z-]+|82[0-9A-Z]+|V3607[0-9A-Z-]+|DC[0-9]+|AC[0-9]+)$/)?.[0]
-  const title=modelCode?p.name.slice(0,-modelCode.length).trim():p.name
-  const brand=p.name.startsWith('삼성')?'SAMSUNG':p.name.startsWith('LG')?'LG gram':/MacBook/.test(p.name)?'Apple':/ASUS/.test(p.name)?'ASUS':/레노버|Lenovo/.test(p.name)?'Lenovo':/Alienware/.test(p.name)?'Alienware':/Dell/.test(p.name)?'Dell':'베이직스'
+  const modelCode=p.model || p.name.match(/(?:NT[0-9A-Z-]+|16Z[0-9A-Z-]+|BB[0-9A-Z-]+|82[0-9A-Z]+|V3607[0-9A-Z-]+|DC[0-9]+|AC[0-9]+)$/)?.[0]
+  const title=modelCode?p.name.replace(modelCode,'').replace(/\s{2,}/g,' ').trim():p.name
+  const brand=p.name.startsWith('삼성')?'SAMSUNG':p.name.startsWith('LG')?'LG gram':/MacBook/.test(p.name)?'Apple':/ASUS/.test(p.name)?'ASUS':/레노버|Lenovo/.test(p.name)?'Lenovo':/Alienware/.test(p.name)?'Alienware':/Dell/.test(p.name)?'Dell':/^HP/.test(p.name)?'HP':/^MSI/.test(p.name)?'MSI':/에이서/.test(p.name)?'Acer':'베이직스'
   const specifications=[
     ['메모리',p.ram+'GB'],['저장 공간',p.ssd],['화면 크기',p.screen+'형'],['본체 무게',(p.maxWeight?'최대 ':'')+p.weight+'kg'],
     ['운영체제',p.os],['프로세서',p.chip],['그래픽',p.graphics],
@@ -112,13 +114,16 @@ function Product({entry, selected, toggle, prefs}) {
 }
 
 export default function App() {
-  const [prefs,setPrefs]=useState(initial)
-  const [query,setQuery]=useState('')
-  const [saved,setSaved]=useState([])
-  const [compare,setCompare]=useState(false)
-  const [includeOthers,setIncludeOthers]=useState(false)
+  const [session]=useState(()=>readSession(laptops))
+  const [prefs,setPrefs]=useState(session?.prefs ?? initial)
+  const [query,setQuery]=useState(session?.query ?? '')
+  const [saved,setSaved]=useState(session?.saved ?? [])
+  const [compare,setCompare]=useState(session?.compare ?? false)
+  const [includeOthers,setIncludeOthers]=useState(session?.includeOthers ?? false)
   const [notice,setNotice]=useState('')
-  const [sort,setSort]=useState('preference')
+  const [sort,setSort]=useState(session?.sort ?? 'preference')
+  const [page,setPage]=useState({key:'',limit:6})
+  useEffect(()=>writeSession({prefs,query,saved,compare,includeOthers,sort}),[prefs,query,saved,compare,includeOthers,sort])
   const resultsHeading=useRef(null)
   const purposeHeading=useRef(null)
   function focusResults() {
@@ -133,7 +138,8 @@ export default function App() {
     setNotice('')
     focusResults()
   }
-  function reset() {setPrefs(initial);setCompare(false);setQuery('');setIncludeOthers(false);setNotice('');setSort('preference');focusResults()}
+  function reset() {setPrefs(initial);setSaved([]);setCompare(false);setQuery('');setIncludeOthers(false);setNotice('');setSort('preference');focusResults()}
+  function startJourney(journey){setPrefs({...initial,...journey.prefs});setQuery('');setCompare(false);setIncludeOthers(false);setSort('preference');setNotice('예시 조건을 적용했습니다. 예산과 중요도를 자유롭게 수정하십시오.');focusResults()}
   function toggle(name) {
     if(!saved.includes(name) && saved.length===3) {
       setNotice('최대 3개까지 비교할 수 있습니다. 다른 제품을 먼저 제외해 주십시오.')
@@ -153,12 +159,14 @@ export default function App() {
   const matches=entries.filter(e=>e.status==='추천')
   const others=entries.filter(e=>e.status!=='추천')
   const shown=includeOthers?[...matches,...others]:matches
+  const paginationKey=JSON.stringify({prefs,query,sort,includeOthers})
+  const visibleCount=page.key===paginationKey?page.limit:6
   const suggestions=!compare && !matches.length ? alternatives(entries.map(e=>e.p),prefs) : []
   const active = [
     ...(selectedProgram(prefs) ? [{label:'프로그램 · '+selectedProgram(prefs).label,key:'program',value:''}] : []),
     ...(prefs.budget ? [{label:(prefs.soft?'선호':'필수')+' · '+(prefs.soft?'희망 ':'최대 ')+budgetLimitLabel(prefs),key:'budget',value:0}] : []),
     ...options.filter(([key])=>prefs[key]).map(([key,label])=>({
-      label:(isPreferred(prefs,key) && !(key==='storage' && prefs.task==='design')?'선호':'필수')+' · '+(key==='light'?'무게 '+weightLimitLabel(prefs):key==='large'?'화면 '+screenLimitLabel(prefs):key==='storage'?storageLimitLabel(prefs):label),key,value:false
+      label:(isPreferred(prefs,key)?'선호':'필수')+' · '+(key==='light'?'무게 '+weightLimitLabel(prefs):key==='large'?'화면 '+screenLimitLabel(prefs):key==='storage'?storageLimitLabel(prefs):label),key,value:false
     }))
   ]
   return <><header><div className="utility"><span>NOTE FIT · 노트북 구매 가이드</span><span>문장으로 찾고, 조건으로 비교하십시오.</span></div><div className="bar"><a className="brand" href="#" onClick={e=>{e.preventDefault();setCompare(false);window.scrollTo({top:0,behavior:'smooth'})}}><i aria-hidden="true"/>노트핏<span>NOTE FIT</span></a><div className="headerSearch"><input className="search" type="search" aria-label="제품명 또는 모델명 검색" placeholder="어떤 노트북을 찾고 계십니까? 제품명 · 모델명 검색" value={query} onChange={e=>{setQuery(e.target.value);setCompare(false)}}/><button aria-label="검색 결과 보기" onClick={()=>changeView(false)}>검색</button></div><nav aria-label="주요 메뉴">{['조건 검색','후보 비교'].map((label,i)=>
@@ -167,7 +175,8 @@ export default function App() {
     <main><div className="breadcrumb">홈 <span>/</span> 노트북 <span>/</span> {compare?'후보 비교':'맞춤 구매 가이드'}</div><div className={'heading '+(compare?'comparisonHeading':'guideHero')}><div><span className="eyebrow">{compare?'SIDE BY SIDE':'FIND YOUR NEXT NOTEBOOK'}</span><h1>{compare?'구매 후보 비교':<>복잡한 사양 대신,<br/>하고 싶은 일부터.</>}</h1>
     <p>{compare?'선택한 제품의 사양과 구매 조건을 같은 기준으로 비교합니다.':<>사용 목적과 예산에 맞는 노트북을 찾아보십시오.<br/>추천하는 이유까지 알기 쉽게 안내합니다.</>}</p><div className="heroFacts"><span>실제 모델 {laptops.length}종</span><span>용도별 판단 기준</span><span>최대 3개 비교</span></div></div>
     {!compare && <div className="heroGuide"><span className="guideCaption">나에게 맞는 선택의 순서</span><ol><li><b>01</b><div><strong>원하는 작업을 알려주십시오.</strong><span>문장 입력 또는 용도 선택</span></div></li><li><b>02</b><div><strong>꼭 필요한 조건을 확인하십시오.</strong><span>예산 · 휴대성 · 화면 · 운영체제</span></div></li><li><b>03</b><div><strong>이유를 살펴보고 비교하십시오.</strong><span>제품별 판단 근거와 상세 사양</span></div></li></ol></div>}</div>
-    {!compare && <><div className="sectionIntro"><div><span className="eyebrow">STEP 01 · 사용 목적</span><h2 id="purposeHeading" ref={purposeHeading} tabIndex={-1}>어떤 작업에 사용하십니까?</h2></div><p>{prefs.task?'다른 작업을 선택하면 같은 조건으로 다시 비교합니다.':'먼저 주로 사용할 일을 선택해 주십시오.'}</p></div><div className="taskSelector" role="group" aria-label="사용 목적">
+    {!prefs.task && !compare && <ScenarioGallery start={startJourney}/>}
+    {!compare && <><div className="sectionIntro"><div><span className="eyebrow">STEP 01 · 사용 목적</span><h2 id="purposeHeading" ref={purposeHeading} tabIndex={-1}>어떤 작업에 사용하십니까?</h2></div><p>{prefs.task?'다른 작업을 선택하면 같은 조건으로 다시 비교합니다.':'직접 조건을 설정하려면 주 용도를 선택하십시오.'}</p></div><div className="taskSelector" role="group" aria-label="사용 목적">
       {Object.entries(tasks).map(([id,task])=><button key={id} aria-pressed={prefs.task===id}
         onClick={()=>setPrefs({...prefs,task:id,program:prefs.task===id?prefs.program:''})}><span aria-hidden="true">{task.icon}</span>{task.label}</button>)}
     </div>
@@ -198,9 +207,10 @@ export default function App() {
         </div>)}
         {query && <button onClick={()=>setQuery('')}>모델명 검색 해제</button>}
       </section>}
-      <div className="cards">{shown.map(e=><Product key={e.p.name} entry={e} selected={saved.includes(e.p.name)} toggle={toggle} prefs={prefs}/>)}</div>
+      <div className="cards">{shown.slice(0,visibleCount).map(e=><Product key={e.p.name} entry={e} selected={saved.includes(e.p.name)} toggle={toggle} prefs={prefs}/>)}</div>
+      {shown.length>visibleCount && <div className="loadMore"><p>{shown.length}개 중 {visibleCount}개를 표시합니다.</p><button onClick={()=>setPage({key:paginationKey,limit:visibleCount+6})}>노트북 더 보기 <span>+{Math.min(6,shown.length-visibleCount)}</span></button></div>}
     </>}
-    {saved.length>0 && !compare && <div className="compareTray"><span><b>{saved.length}개 제품 선택</b><small>{notice || '최대 3개까지 나란히 비교할 수 있습니다.'}</small></span><button onClick={()=>changeView(true)}>선택한 제품 비교 →</button><button onClick={()=>{setSaved([]);setNotice('')}}>선택 해제</button></div>}
+    {saved.length>0 && !compare && <div className="compareTray"><div className="compareSelection"><b>{saved.length}개 제품 선택</b><div className="selectedPreviews">{saved.map(name=>{const p=laptops.find(item=>item.name===name);return <span key={name} title={name}><img src={import.meta.env.BASE_URL+p.image.src} alt=""/><button aria-label={name+' 선택 해제'} onClick={()=>toggle(name)}>×</button></span>})}</div><small>{notice || '새로고침해도 조건과 비교 후보가 유지됩니다.'}</small></div><button onClick={()=>changeView(true)}>선택한 제품 비교 →</button><button onClick={()=>{setSaved([]);setNotice('')}}>선택 해제</button></div>}
     </section></div>}
-    <footer><div className="footerBrand"><b>노트핏 <span>NOTE FIT</span></b><p>나에게 필요한 사양을 이해하는 구매 가이드</p></div><p>기준 화면 사양 확인일 2026.11.26 · 색역은 표현 가능한 색 범위이며 색 정확도를 측정한 값은 아닙니다.<br/>기준 가격 확인일 2026.11.24 · 용도별 기준은 노트핏의 간이 판단 기준입니다. 실제 사용 환경과 판매 조건에 따라 달라질 수 있습니다.</p></footer></main></>
+    <footer><div className="footerBrand"><b>노트핏 <span>NOTE FIT</span></b><p>나에게 필요한 사양을 이해하는 구매 가이드</p></div><p>가격·화면 사양의 확인일은 제품별로 표시합니다. 실시간 가격·재고를 보장하지 않습니다.<br/>색역은 표현 가능한 색 범위이며 실제 색 정확도와는 다릅니다. 용도별 간이 기준과 실제 프로그램의 실행 조건을 함께 확인하십시오.</p></footer></main></>
 }

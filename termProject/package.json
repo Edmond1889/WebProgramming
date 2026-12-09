@@ -16,6 +16,7 @@
     "catalog:review": "node catalog-review.mjs review",
     "catalog:history": "node catalog-review.mjs history",
     "check:catalog-history": "node catalog-history-check.mjs",
+    "check:catalog": "node catalog-check.mjs",
     "check:examples": "node demo-check.mjs"
   },
   "dependencies": {

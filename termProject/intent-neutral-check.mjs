@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {interpret} from './intent.mjs'
-import {laptops,evaluate} from './data.js'
+import {legacyLaptops,applyCatalogApprovals,evaluate} from './data.js'
+const laptops=applyCatalogApprovals(legacyLaptops,{})
 
 const cases=[
  ['문서용으로 윈도우 없어도 됩니다. 최대 150만원.',{windows:false,budget:150}],

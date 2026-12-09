@@ -5,19 +5,19 @@ import {laptops,baseLaptops} from './data.js'
 import {approvalFields,approvalHistory,saveApproval} from './catalog-history.mjs'
 
 // The URL identifies a listing. The model and configuration are checked separately.
-const sources = [
-  ['NT940XHA-K51A','컴퓨존 1308483'],
-  ['16Z90T-GALHL','다나와 107769542 · SSD 512GB'],
-  ['MacBook Neo','Apple 인디고 256GB'],
-  ['MacBook Air','Apple M5 13형 · 8코어 GPU', 'https://support.apple.com/ko-kr/126320'],
-  ['MacBook Air','Apple M5 15형 · 10코어 GPU','https://support.apple.com/ko-kr/126321'],
-  ['DC14250','Dell dc14250_reg_01 · FHD+','','dc14250_reg_01'],
-  ['DC16255','Dell dc16255_reg_01 · FHD+ 비터치','','dc16255_reg_01'],
-  ['AC16250','Dell ac16250_reg_01 · RTX 5050'],
-  ['BB1422SS-N','베이직스 391 · 8GB / 256GB'],
-  ['82XM00H9KR','컴퓨존 1172022'],
-  ['V3607VU-RP305','컴퓨존 1215274 · 운영체제 미포함']
-]
+const sources = {
+ '삼성 갤럭시북5 프로 NT940XHA-K51A':['NT940XHA-K51A','컴퓨존 1308483'],
+ 'LG 그램 16 16Z90T-GALHL':['16Z90T-GALHL','다나와 107769542 · SSD 512GB'],
+ 'MacBook Neo 13':['MacBook Neo','Apple 인디고 256GB'],
+ 'MacBook Air 13 M5':['MacBook Air','Apple M5 13형 · 8코어 GPU','https://support.apple.com/ko-kr/126320'],
+ 'MacBook Air 15 M5':['MacBook Air','Apple M5 15형 · 10코어 GPU','https://support.apple.com/ko-kr/126321'],
+ 'Dell 14 DC14250':['DC14250','Dell dc14250_reg_01 · FHD+','','dc14250_reg_01'],
+ 'Dell 16 DC16255':['DC16255','Dell dc16255_reg_01 · FHD+ 비터치','','dc16255_reg_01'],
+ 'Alienware 16 Aurora AC16250':['AC16250','Dell ac16250_reg_01 · RTX 5050'],
+ '베이직스 베이직북14 BB1422SS-N':['BB1422SS-N','베이직스 391 · 8GB / 256GB'],
+ '레노버 아이디어패드 Slim 3 15ABR8 82XM00H9KR':['82XM00H9KR','컴퓨존 1172022'],
+ 'ASUS Gaming V16 V3607VU-RP305':['V3607VU-RP305','컴퓨존 1215274 · 운영체제 미포함']
+}
 const fields = approvalFields
 const approvedFile = new URL('./catalog-approved.json',import.meta.url)
 const reportDir = new URL('./.collection/',import.meta.url)
@@ -87,8 +87,8 @@ export function candidates(text, field, before, url) {
   return {hits:hits.length, changed:changed.slice(0,6), multiple:hits.length>1}
 }
 
-function listing(p,index) {
-  const [model,offer,displayUrl,offerId]=sources[index]
+export function listing(p) {
+  const [model,offer,displayUrl,offerId]=p.collection?[p.collection.model,p.collection.offer]:sources[p.name] || [p.model||p.name,p.name]
   return {model, offer, offerId, config:[p.chip,p.graphics,p.ram+'GB',p.ssd,p.screen+'형',p.os].join(' / '),
     urls:{price:p.updates.price?.url||(offerId?'https://www.dell.com/ko-kr/shop/deals/dc/laptop-deals':p.url),resolution:p.updates.resolution?.url||displayUrl||p.display.url,
       color:p.updates.color?.url||displayUrl||p.display.url}}
@@ -109,7 +109,7 @@ async function scan() {
     return cache.get(url)
   }
   async function inspect(p,index){
-    const item=listing(p,index)
+    const item=listing(p)
     return Promise.all(Object.keys(fields).map(async field=>{
       const url=item.urls[field]
       const before=currentValue(p,field)
@@ -146,7 +146,7 @@ async function scan() {
     docs.push('')
   }
   await writeFile(new URL('report.md',reportDir),docs.join('\n'))
-  console.log('11종 × 3개 항목:',rows.length,'/ 변경 후보가 있는 항목:',rows.filter(r=>r.options.length).length)
+  console.log(laptops.length+'종 × 3개 항목:',rows.length,'/ 변경 후보가 있는 항목:',rows.filter(r=>r.options.length).length)
   console.log('.collection/report.md · 확정 전에는 추천에 반영되지 않습니다.')
 }
 

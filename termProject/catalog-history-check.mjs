@@ -97,7 +97,7 @@ assert.equal(await readFile(file,'utf8'),'{invalid json')
 await writeFile(file,beforeFailure)
 
 // Exercise the real CLI against a fully separate fixture folder, including cancellation.
-for(const source of ['catalog-review.mjs','catalog-history.mjs','data.js','criteria.js','purchase-conditions.js','product-images.json'])
+for(const source of ['catalog-review.mjs','catalog-history.mjs','data.js','criteria.js','purchase-conditions.js','product-images.json','additional-laptops.json'])
  await copyFile(new URL('./'+source,import.meta.url),join(dir,source))
 await writeFile(join(dir,'package.json'),JSON.stringify({type:'module'}))
 const price=current[name].price

@@ -75,8 +75,8 @@ export function memoryMargin(p,prefs) {
 }
 
 export function informationDates(p) {
-  const resolution=p.updates.resolution?.checked.slice(0,10) || '2026-11-26'
-  const color=p.updates.color?.checked.slice(0,10) || '2026-11-26'
-  return {price:p.updates.price?.checked.slice(0,10) || '2026-11-24',resolution,color,
+  const resolution=p.updates.resolution?.checked.slice(0,10) || p.verified?.resolution || '2026-11-26'
+  const color=p.updates.color?.checked.slice(0,10) || p.verified?.color || '2026-11-26'
+  return {price:p.updates.price?.checked.slice(0,10) || p.verified?.price || '2026-11-24',resolution,color,
     screen:resolution===color?resolution:'해상도 '+resolution+' / 색역 '+color}
 }

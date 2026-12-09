@@ -2,8 +2,11 @@ import {won, checkLabel} from './data'
 import {memoryMargin, informationDates} from './guidance'
 import PurchaseCautions from './PurchaseCautions'
 import {selectedProgram} from './criteria'
+import {useState} from 'react'
 
 export default function Comparison({entries,remove,prefs}) {
+  const [differencesOnly,setDifferencesOnly]=useState(false)
+  const showOnlyDifferences=differencesOnly && entries.length>1
   if (!entries.length) return <div className="empty"><h3>아직 비교할 제품이 없습니다.</h3><p>조건 검색에서 제품을 최대 3개까지 추가하십시오.</p></div>
   const program=selectedProgram(prefs)
   const rows = [
@@ -13,15 +16,16 @@ export default function Comparison({entries,remove,prefs}) {
     ['색역',p=>p.display.gamut],
     ['출시 연도',p=>p.year?p.year+'년':'미확인']
   ]
-  return <div className="comparisonScroll" role="region" aria-label="제품 비교 표" tabIndex={0}>
+  return <><div className="comparisonTools"><div><span className="eyebrow">YOUR SHORTLIST</span><h2>선택한 후보 {entries.length}종을 같은 기준으로</h2><p>현재 조건에서의 차이와 구매 전 확인 사항을 함께 살펴보십시오.</p></div><label><input type="checkbox" disabled={entries.length<2} checked={showOnlyDifferences} onChange={e=>setDifferencesOnly(e.target.checked)}/> 다른 사양만 보기</label></div><div className="comparisonScroll" role="region" aria-label="제품 비교 표" tabIndex={0}>
     <table className="comparisonTable" style={{'--product-count':entries.length}}><caption>선택한 구매 조건에 따른 제품 비교 · 가로로 이동하여 전체 후보를 확인할 수 있습니다.</caption>
     <thead><tr><th scope="col">비교 항목</th>{entries.map(({p,status})=><th scope="col" key={p.name}>
-      <small>{status==='추천'?'필수 조건 충족':status}</small><h3>{p.name}</h3>
+      <img className="comparisonPhoto" src={import.meta.env.BASE_URL+p.image.src} alt={p.name+' 제품 사진'} width="160" height="100"/><small>{status==='추천'?'필수 조건 충족':status}</small><h3>{p.name}</h3>
       <button onClick={()=>remove(p.name)} aria-label={p.name+' 비교에서 제외'}>비교에서 제외</button>
     </th>)}</tr></thead><tbody>
       {rows.map(([label,value])=>{
         const values=entries.map(({p})=>value(p))
         const different=new Set(values).size>1
+        if(showOnlyDifferences && !different)return null
         return <tr key={label} className={different?'different':''}><th scope="row">{label}</th>
           {values.map((text,i)=><td key={entries[i].p.name}>{text}</td>)}</tr>
       })}
@@ -30,7 +34,7 @@ export default function Comparison({entries,remove,prefs}) {
       <tr><th scope="row">메모리 여유</th>{entries.map(({p})=><td key={p.name}>{memoryMargin(p,prefs)}<p>CPU·GPU 성능 순위가 아닙니다.</p></td>)}</tr>
       <tr><th scope="row">구매 전 확인</th>{entries.map(({p})=><td key={p.name}><PurchaseCautions p={p} prefs={prefs} compact/></td>)}</tr>
       <tr><th scope="row">정보 확인일</th>{entries.map(({p})=><td key={p.name}>가격 {informationDates(p).price}<p>화면 {informationDates(p).screen}</p><p>실시간 판매가가 아닙니다.</p></td>)}</tr>
-      {entries[0].checks.map((check,index)=><tr key={check.label}><th scope="row">{check.label}<small>{check.kind==='purpose'?'용도 기준':check.kind==='program'?'프로그램 일부':check.optional?'선호':'필수'}</small></th>
+      {entries[0].checks.map((check,index)=>showOnlyDifferences && new Set(entries.map(e=>e.checks[index].ok)).size<2?null:<tr key={check.label}><th scope="row">{check.label}<small>{check.kind==='purpose'?'용도 기준':check.kind==='program'?'프로그램 일부':check.optional?'선호':'필수'}</small></th>
         {entries.map(({p,checks})=>{
           const item=checks[index]
           return <td key={p.name}><b className={item.ok?'fit':'other'}>
@@ -43,5 +47,5 @@ export default function Comparison({entries,remove,prefs}) {
         {Object.entries(p.updates).map(([key,update])=><p key={key}><a href={update.url} target="_blank" rel="noreferrer">승인된 {key==='price'?'가격':key==='color'?'색역':'해상도'} 근거 ↗</a></p>)}
       </td>)}</tr>
     </tbody></table>
-  </div>
+  </div></>
 }

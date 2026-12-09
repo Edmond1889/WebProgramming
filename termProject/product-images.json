@@ -100,5 +100,95 @@
     "credit": "컴퓨존",
     "checked": "2026-12-07",
     "bytes": 53675
+  },
+  "ASUS 비보북 16 M1605YA-R7525 WIN11 16GB": {
+    "name": "ASUS 비보북 16 M1605YA-R7525 WIN11 16GB",
+    "src": "products/vivobook-16.jpg",
+    "remote": "https://img.danuri.io/catalog-image/794/390/108/7d657d5c096349198d3d61cae5362d52.jpg?shrink=500:500&_v=20261209220202",
+    "source": "https://prod.danawa.com/info/?pcode=108390794",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 30955,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "ASUS 젠북 14 OLED UX3405CA-PZ222W": {
+    "name": "ASUS 젠북 14 OLED UX3405CA-PZ222W",
+    "src": "products/zenbook-14-oled.jpg",
+    "remote": "https://img.danuri.io/catalog-image/757/248/074/02045b77b703416384feb3806a755b73.jpg?shrink=500:500&_v=20261209034228",
+    "source": "https://prod.danawa.com/info/?pcode=74248757",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 40950,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "에이서 스위프트 GO 14 OLED SFG14-42-R16Z": {
+    "name": "에이서 스위프트 GO 14 OLED SFG14-42-R16Z",
+    "src": "products/acer-swift-go-14.jpg",
+    "remote": "https://img.danuri.io/catalog-image/647/570/027/7d91a1140f4a44a6b78968aa30e03508.jpg?shrink=500:500&_v=20261209034248",
+    "source": "https://prod.danawa.com/info/?pcode=27570647",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 46167,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "레노버 아이디어패드 Slim 5 14AHP10 83HV0018KR WIN11": {
+    "name": "레노버 아이디어패드 Slim 5 14AHP10 83HV0018KR WIN11",
+    "src": "products/ideapad-slim5-14.jpg",
+    "remote": "https://img.danuri.io/catalog-image/530/123/102/09845f14d4744e2283ae843d2ba98424.jpg?shrink=500:500&_v=20261209034240",
+    "source": "https://prod.danawa.com/info/?pcode=102123530",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 58518,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "삼성 갤럭시북4 NT750XGR-A51A WIN11": {
+    "name": "삼성 갤럭시북4 NT750XGR-A51A WIN11",
+    "src": "products/galaxy-book4-15.jpg",
+    "remote": "https://img.danuri.io/catalog-image/513/762/044/d1fb5d5031c5446c878bc6d83a6892af.jpg?shrink=500:500&_v=20261209200516",
+    "source": "https://prod.danawa.com/info/?pcode=44762513",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 36456,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "HP 빅터스 15-fa2005AX 16GB": {
+    "name": "HP 빅터스 15-fa2005AX 16GB",
+    "src": "products/hp-victus-15.jpg",
+    "remote": "https://img.danuri.io/catalog-image/217/985/072/7a0ed1f3eb9b476bb776c3d53cc162ad.jpg?shrink=500:500&_v=20261125080449",
+    "source": "https://prod.danawa.com/info/?pcode=72985217",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 22193,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "MSI 모던 15 B13M-i5 WIN11": {
+    "name": "MSI 모던 15 B13M-i5 WIN11",
+    "src": "products/msi-modern-15.jpg",
+    "remote": "https://img.danuri.io/catalog-image/595/753/019/c7e62eec89a94c92ac01825f3f7d5abf.jpeg?shrink=500:500&_v=20261208164010",
+    "source": "https://prod.danawa.com/info/?pcode=19753595",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 31545,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "레노버 아이디어패드 Slim 3 14AHP10 83K9000EKR 16GB": {
+    "name": "레노버 아이디어패드 Slim 3 14AHP10 83K9000EKR 16GB",
+    "src": "products/ideapad-slim3-14.jpg",
+    "remote": "https://img.danuri.io/catalog-image/662/313/077/82ee80d3c7154ce1bb2211809b3ff82e.jpeg?shrink=500:500&_v=20261209230128",
+    "source": "https://prod.danawa.com/info/?pcode=77313662",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 42328,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
+  },
+  "레노버 LOQ 15AHP10 R7 5060 WIN11": {
+    "name": "레노버 LOQ 15AHP10 R7 5060 WIN11",
+    "src": "products/lenovo-loq-15.jpg",
+    "remote": "https://img.danuri.io/catalog-image/397/471/097/035aff5bbfee42cfaa85b7afb10992d3.jpg?shrink=500:500&_v=20261209191651",
+    "source": "https://prod.danawa.com/info/?pcode=97471397",
+    "credit": "다나와 · 해당 모델 판매 페이지",
+    "checked": "2026-12-10",
+    "bytes": 46511,
+    "note": "판매 구성 페이지의 대표 사진입니다. 색상·키보드 배열은 구매 시 확인하십시오."
   }
 }
